@@ -7,6 +7,7 @@
 - [Overview](v1.0.0-Overview)
 - [Getting Started](v1.0.0-Getting-Started)
 - [Language Guide](v1.0.0-Language-Guide)
+- [Built-in Functions](v1.0.0-Built-in-Functions)
 - [Host Integration](v1.0.0-Host-Integration)
 - [Debugging and Analysis](v1.0.0-Debugging-and-Analysis)
 
