@@ -2,6 +2,8 @@
 
 This reference covers the current stable public API in one place. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
 
+For member-by-member explanations and runnable examples of every API introduced in v1.2.0, see [v1.2.0 API Reference and Examples](v1.2.0-API-Reference).
+
 ## Which Class Should I Use?
 
 | Class | Use it for |

@@ -2,6 +2,17 @@
 
 RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriented workflows, automation, validation, JSON processing, and host-controlled execution.
 
+## Current Stable Release
+
+The current stable release is **v1.2.0**. It adds realtime semantic diagnostics, host-provided analysis symbols, and independent execution timeout, call-depth, and statement-count limits while keeping v1.1.0 public APIs source compatible.
+
+```bash
+dotnet add package RuleScript.Core --version 1.2.0
+```
+
+- [v1.2.0 overview and migration notes](v1.2.0-Overview)
+- [v1.2.0 API examples](v1.2.0-API-Reference)
+
 ## Documentation
 
 - [Getting Started](Getting-Started)
@@ -12,13 +23,10 @@ RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriente
 - [Typed Functions and Analysis](Typed-Functions-and-Analysis)
 - [API Reference by Class](API-Reference-by-Class)
 
-These pages describe the current stable API as one documentation set. You do not need to choose a version before looking up a feature or class.
-
-## Preview APIs
-
-The documentation also includes APIs from the [v1.2.0-rc1.0 release candidate](https://github.com/Mick1023/Rule-Script/releases/tag/v1.2.0-rc1.0). Every preview class, property, and method is marked **Since v1.2.0**.
+These pages describe the current stable API as one documentation set. Versioned pages summarize the changes and migration considerations for a specific release.
 
 ## Release History
 
-- [v1.1.0](v1.1.0-Overview) — current stable release.
-- [v1.0.0](v1.0.0-Overview) — previous stable release.
+- [v1.2.0](v1.2.0-Overview) - current stable release.
+- [v1.1.0](v1.1.0-Overview) - previous stable release.
+- [v1.0.0](v1.0.0-Overview) - initial stable release.
