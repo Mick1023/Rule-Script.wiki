@@ -4,8 +4,8 @@ RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriente
 
 ## Versions
 
-- **[v1.0.0 Stable](v1.0.0-Overview)** — the current production release.
-- **[v1.1.0 Development](v1.1.0-Development)** — work in progress on the `feature/v1.1.0` branch.
+- **[v1.1.0 Stable](v1.1.0-Overview)** — the current production release.
+- **[v1.0.0](v1.0.0-Overview)** — the previous stable release.
 
 ## v1.0.0 Documentation
 
@@ -16,9 +16,7 @@ RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriente
 - [Host Integration](v1.0.0-Host-Integration)
 - [Debugging and Analysis](v1.0.0-Debugging-and-Analysis)
 
-## Development Documentation
+## v1.1.0 Documentation
 
-- [v1.1.0 Development](v1.1.0-Development)
+- [v1.1.0 Overview](v1.1.0-Overview)
 - [v1.1.0 Typed Functions and Analysis](v1.1.0-Typed-Functions-and-Analysis)
-
-> Pages marked Development describe unreleased APIs and may change before the final v1.1.0 release.
