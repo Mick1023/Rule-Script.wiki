@@ -12,6 +12,8 @@ This reference covers the current stable public API in one place. It is organize
 | `RuleScriptAnalysisResult` | Read symbols returned by strict static analysis. |
 | `RuleScriptAnalysisAttempt` | Read partial symbols and diagnostics from incomplete code. |
 | `RuleScriptDiagnostic` | Inspect a non-throwing editor diagnostic and its source range. |
+| `RuleScriptDiagnosticCodes` | **Since v1.2.0.** Use stable machine-readable semantic diagnostic codes. |
+| `RuleScriptDiagnosticSeverity` | **Since v1.2.0.** Distinguish `Info`, `Warning`, and `Error` diagnostics. |
 | `RuleScriptVariableSymbol` | Read an analyzed variable name and inferred type. |
 | `RuleScriptFunctionSymbol` | Read a User Function name and parameter signature. |
 | `RuleScriptHostFunctionSymbol` | Read a registered typed Host Function signature. |
@@ -56,6 +58,12 @@ var result = context.Get<bool>("result");
 |---|---|
 | `MaxLoopIterations` | Maximum iterations allowed for each `while` or `foreach` loop. |
 | `LoopIterationLimitEnabled` | Enable or disable the loop limit. |
+| `ExecutionTimeout` | **Since v1.2.0.** Maximum elapsed execution time. |
+| `ExecutionTimeoutEnabled` | **Since v1.2.0.** Enable or disable the timeout. |
+| `MaxCallDepth` | **Since v1.2.0.** Maximum active User Function call depth. |
+| `CallDepthLimitEnabled` | **Since v1.2.0.** Enable or disable the call-depth limit. |
+| `MaxExecutedStatements` | **Since v1.2.0.** Maximum statements executed in one run. |
+| `StatementExecutionLimitEnabled` | **Since v1.2.0.** Enable or disable the statement limit. |
 | `WorkingDirectory` | Base directory for relative main-file and import paths. |
 | `ScriptFileExtension` | Extension appended to extensionless paths; default is `.rules`. |
 | `ImportResolver` | Resolver used by file execution and imports. |
@@ -94,6 +102,10 @@ engine.RegisterFunction(
 | `TryAnalyze(string)` | Return partial symbols and diagnostics for incomplete code. |
 | `TryAnalyze(string, line, column)` | Best-effort analysis plus cursor-visible variables. |
 | `GetVariableNames(RuntimeContext)` | Return a sorted snapshot of runtime variable names. |
+| `KnownVariables` | **Since v1.2.0.** Snapshot of host-provided symbols used by semantic analysis. |
+| `SetKnownVariable(name, type)` | **Since v1.2.0.** Add or replace a host-provided analysis variable. |
+| `RemoveKnownVariable(name)` | **Since v1.2.0.** Remove one known variable. |
+| `ClearKnownVariables()` | **Since v1.2.0.** Remove all known variables. |
 
 Analysis reads current script and import content but does not execute it.
 
@@ -179,14 +191,15 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 | `BuiltinFunctionNames` | Built-ins available to the script. |
 | `FunctionNames` | Combined User, Host, and built-in names. |
 | `ImportAliases` | Aliases declared by imports. |
+| `Diagnostics` | **Since v1.2.0.** Semantic diagnostics produced by strict analysis. |
 
 ### `RuleScriptAnalysisAttempt`
 
 | Property | Content |
 |---|---|
-| `Success` | `true` when best-effort parsing completed without diagnostics. |
+| `Success` | `true` when analysis has no error diagnostics; warnings are allowed **since v1.2.0**. |
 | `Symbols` | Partial or complete `RuleScriptAnalysisResult`. |
-| `Diagnostics` | Non-throwing syntax diagnostics. |
+| `Diagnostics` | Non-throwing syntax diagnostics and, **since v1.2.0**, semantic diagnostics. |
 
 ### Symbol Classes
 
@@ -202,7 +215,9 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 
 | Class | Function |
 |---|---|
-| `RuleScriptDiagnostic` | Editor diagnostic with `Message`, location fields, token text, source file, and optional `Range`. |
+| `RuleScriptDiagnostic` | Editor diagnostic with `Message`, location fields, token text, source file, and optional `Range`. `Code` and `Severity` are available **since v1.2.0**. |
+| `RuleScriptDiagnosticCodes` | **Since v1.2.0.** Constants for syntax, undefined symbol, type mismatch, and duplicate declaration diagnostics. |
+| `RuleScriptDiagnosticSeverity` | **Since v1.2.0.** `Info`, `Warning`, and `Error`. |
 | `RuleScriptException` | Base class for thrown RuleScript failures and their source information. |
 | `SyntaxException` | Lexer or parser failure. |
 | `RuntimeException` | Runtime or Host Function failure. |
