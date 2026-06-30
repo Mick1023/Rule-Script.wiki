@@ -100,7 +100,7 @@ IReadOnlyList<RuleScriptVariableSymbol> completionVariables =
 
 `Success` is `false` when at least one diagnostic has `Error` severity. Warnings, such as an unresolved runtime variable, do not make it false.
 
-## Semantic Diagnostics in v1.2.0
+## Semantic Diagnostics
 
 v1.2.0 reports undefined variables and functions, incompatible known types, duplicate declarations, and duplicate parameters. Use codes for program logic and messages for display.
 
@@ -125,10 +125,10 @@ Diagnostic code reference:
 | `RS2003` | `TypeMismatch` | Error |
 | `RS2004` | `DuplicateDeclaration` | Error |
 | `RS2005` | `DuplicateParameter` | Error |
-| `RS2006` | `DuplicateCase` | Error (**v1.3.0+**) |
-| `RS2007` | `MissingDefaultBranch` | Warning (**v1.3.0+**) |
+| `RS2006` | `DuplicateCase` | Error (since v1.3.0) |
+| `RS2007` | `MissingDefaultBranch` | Warning (since v1.3.0) |
 
-In **v1.3.0+**, `TypeMismatch` also reports statically incompatible switch labels and known non-boolean `when` guards. A guarded duplicate constant is allowed as long as no earlier unguarded label with the same value makes it unreachable.
+Since **v1.3.0**, `TypeMismatch` also reports statically incompatible switch labels and known non-boolean `when` guards. A guarded duplicate constant is allowed as long as no earlier unguarded label with the same value makes it unreachable.
 
 ## Host-Provided Analysis Variables
 
@@ -190,4 +190,4 @@ Console.WriteLine(first.Diagnostics.Count);  // contains undefined-function erro
 Console.WriteLine(second.Diagnostics.Count); // 0
 ```
 
-See [v1.2.0 API Reference and Examples](v1.2.0-API-Reference) for every new member, its defaults, and focused usage examples.
+See the [API Reference by Class](API-Reference-by-Class) for the complete current API, or the [v1.3.0 API Reference and Examples](v1.3.0-API-Reference) for switch-specific types and diagnostics.

@@ -1,8 +1,8 @@
 # API Reference by Class
 
-This reference covers the current stable public API plus members explicitly marked **v1.3.0+**. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
+This reference covers the complete current stable public API in v1.3.0. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
 
-For member-by-member explanations and runnable examples, see the [v1.2.0 API Reference](v1.2.0-API-Reference) and [v1.3.0 API Reference](v1.3.0-API-Reference). APIs marked **v1.3.0+** begin with the `v1.3.0-rc1.0` preview.
+For focused member explanations and runnable switch examples, see the [v1.3.0 API Reference](v1.3.0-API-Reference). Earlier additions remain documented in the [v1.2.0 API Reference](v1.2.0-API-Reference).
 
 ## Which Class Should I Use?
 
@@ -27,7 +27,7 @@ For member-by-member explanations and runnable examples, see the [v1.2.0 API Ref
 | `FileSystemImportResolver` | Load scripts from the local file system. |
 | `Lexer` / `Parser` | Build tokens or an AST without using the high-level engine. |
 | `Interpreter` | Execute an already parsed statement list through the low-level runtime API. |
-| `SwitchStatement` / `SwitchCase` / `SwitchLabel` | **v1.3.0+.** Inspect parsed switch syntax and optional case guards. |
+| `SwitchStatement` / `SwitchCase` / `SwitchLabel` | **Since v1.3.0.** Inspect parsed switch syntax and optional case guards. |
 
 ## `RuleScriptEngine`
 
@@ -219,7 +219,7 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 | Class | Function |
 |---|---|
 | `RuleScriptDiagnostic` | Editor diagnostic with `Message`, location fields, token text, source file, and optional `Range`. `Code` and `Severity` are available **since v1.2.0**. |
-| `RuleScriptDiagnosticCodes` | **Since v1.2.0.** Stable diagnostic constants. `DuplicateCase` and `MissingDefaultBranch` are available in **v1.3.0+**. |
+| `RuleScriptDiagnosticCodes` | **Since v1.2.0.** Stable diagnostic constants. `DuplicateCase` and `MissingDefaultBranch` were added in **v1.3.0**. |
 | `RuleScriptDiagnosticSeverity` | **Since v1.2.0.** `Info`, `Warning`, and `Error`. |
 | `RuleScriptException` | Base class for thrown RuleScript failures and their source information. |
 | `SyntaxException` | Lexer or parser failure. |
@@ -282,7 +282,7 @@ Most hosts should use `RuleScriptEngine`. The following classes are available wh
 | Class | Public API |
 |---|---|
 | `Lexer` | `Lexer(string source)`, `Tokenize()` |
-| `Token` / `TokenType` | Represent token kind, source text, literal value, line, and column. `Null`, `Switch`, `Case`, `Default`, `When`, and `EndSwitch` are **v1.3.0+**. |
+| `Token` / `TokenType` | Represent token kind, source text, literal value, line, and column. `Null`, `Switch`, `Case`, `Default`, `When`, and `EndSwitch` were added in **v1.3.0**. |
 | `Parser` | `Parser(tokens)`, `Parse()`, `ParseWithDiagnostics()` |
 | `RuleScriptParseResult` | `Statements`, `Diagnostics`, `Success` |
 | `Interpreter` | Construct with `BuiltinFunctions`; execute parsed statements synchronously or asynchronously. |
@@ -298,7 +298,7 @@ Most hosts should use `RuleScriptEngine`. The following classes are available wh
 
 `VarStatement`, `AssignmentStatement`, `GlobalAssignmentStatement`, `ExpressionStatement`, `IfStatement`, `WhileStatement`, `ForeachStatement`, `FunctionDeclarationStatement`, `ImportStatement`, `ReturnStatement`, `BreakStatement`, and `ContinueStatement`.
 
-**v1.3.0+:** `SwitchStatement` contains ordered `SwitchCase` records; each case contains one or more `SwitchLabel` records with an optional `Guard` expression.
+**Since v1.3.0:** `SwitchStatement` contains ordered `SwitchCase` records; each case contains one or more `SwitchLabel` records with an optional `Guard` expression.
 
 ### Expression Records
 

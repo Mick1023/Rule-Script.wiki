@@ -14,7 +14,7 @@
 
 ### Releases
 
-- [v1.3.0 Overview (Preview)](v1.3.0-Overview)
+- [v1.3.0 Overview](v1.3.0-Overview)
 - [v1.3.0 API Reference](v1.3.0-API-Reference)
 - [v1.2.0 Overview](v1.2.0-Overview)
 - [v1.2.0 API Examples](v1.2.0-API-Reference)
@@ -24,6 +24,6 @@
 ### Repository
 
 - [Source Code](https://github.com/Mick1023/Rule-Script)
-- [v1.3.0-rc1.0 Release](https://github.com/Mick1023/Rule-Script/releases/tag/v1.3.0-rc1.0)
+- [v1.3.0 Release](https://github.com/Mick1023/Rule-Script/releases/tag/v1.3.0)
 - [v1.2.0 Release](https://github.com/Mick1023/Rule-Script/releases/tag/v1.2.0)
 - [NuGet Package](https://www.nuget.org/packages/RuleScript.Core/)

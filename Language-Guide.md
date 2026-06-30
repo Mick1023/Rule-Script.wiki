@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents the current stable language plus features marked **v1.3.0+**. The v1.3.0 preview line starts at `v1.3.0-rc1.0`.
+This guide documents the complete language in the current stable release, v1.3.0.
 
 ## Basic Syntax Rules
 
@@ -49,7 +49,7 @@ var stopped = false;
 
 ### Null
 
-**v1.3.0+:** RuleScript provides the `null` literal:
+RuleScript v1.3.0 provides the `null` literal:
 
 ```rulescript
 var value = null;
@@ -154,7 +154,7 @@ end
 
 ## Switch Statements
 
-**v1.3.0+:** `switch` selects the first eligible case and exits automatically without fallthrough.
+In v1.3.0, `switch` selects the first eligible case and exits automatically without fallthrough.
 
 ```rulescript
 switch status:
