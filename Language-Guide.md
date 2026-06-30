@@ -374,14 +374,11 @@ Syntax and runtime failures include line and column information when available. 
 - exceeding the loop iteration limit
 - duplicate or incompatible switch case labels and non-boolean guards
 
-## Not Available
+## Current Limitations
 
-- typed function parameters
-- cursor-aware typed symbols
-- conditional breakpoints
 - object literal syntax
 - package management
 - generic collections
 - built-in `delay` / `waitfor` syntax
 
-Typed analysis and typed User/Host Functions are documented under [Typed Functions and Analysis](Typed-Functions-and-Analysis).
+Typed function parameters and cursor-aware typed symbols are available and documented under [Typed Functions and Analysis](Typed-Functions-and-Analysis). Conditional breakpoints are available through `RuleScriptEngine.AddBreakpoint` and documented under [Debugging and Analysis](Debugging-and-Analysis#breakpoints).
