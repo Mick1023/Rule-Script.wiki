@@ -19,4 +19,5 @@ RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriente
 ## v1.1.0 Documentation
 
 - [v1.1.0 Overview](v1.1.0-Overview)
+- [v1.1.0 API Reference by Class](v1.1.0-API-Reference-by-Class)
 - [v1.1.0 Typed Functions and Analysis](v1.1.0-Typed-Functions-and-Analysis)

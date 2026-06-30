@@ -5,6 +5,7 @@
 ### v1.1.0 Stable
 
 - [Overview](v1.1.0-Overview)
+- [API Reference by Class](v1.1.0-API-Reference-by-Class)
 - [Typed Functions and Analysis](v1.1.0-Typed-Functions-and-Analysis)
 
 ### v1.0.0
