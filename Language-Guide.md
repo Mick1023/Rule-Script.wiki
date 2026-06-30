@@ -1,0 +1,354 @@
+# Language Guide
+
+This guide documents the syntax and runtime behavior of the current stable RuleScript release.
+
+## Basic Syntax Rules
+
+- Identifiers and function names are case-sensitive.
+- Simple statements end with `;`.
+- Block headers end with `:`.
+- Whitespace is not significant outside strings.
+- `//` starts a single-line comment.
+
+```rulescript
+// A comment
+var distance = 519;
+result = distance + 1;
+```
+
+## Values
+
+### Numbers
+
+Number literals support whole and decimal values and are evaluated as numeric runtime values.
+
+```rulescript
+var count = 10;
+var ratio = 2.5;
+var negative = -3;
+```
+
+### Strings
+
+Strings use double quotes. Supported escapes are `\"`, `\\`, `\n`, `\r`, and `\t`.
+
+```rulescript
+var name = "RuleScript";
+var message = "Line 1\nLine 2";
+var quoted = "Say \"hello\"";
+```
+
+### Booleans
+
+Boolean literals are `true` and `false`.
+
+```rulescript
+var enabled = true;
+var stopped = false;
+```
+
+### Null
+
+RuleScript does not provide a `null` literal. Null values can still come from:
+
+- a declaration without an initializer: `var value;`
+- `return;` or a function that reaches its end
+- a Host Function
+- parsed JSON
+- `JsonGet` or other runtime data
+
+### Arrays
+
+Array literals are mutable `List<object?>` values and can contain mixed value types.
+
+```rulescript
+var values = [1, 2, 3];
+var mixed = [1, "two", true];
+var first = values[0];
+```
+
+Indexes are zero-based and must be whole-number values within bounds. Index access requires an `IList` value.
+
+### Objects and Properties
+
+RuleScript does not have object literal syntax. Objects enter a script through JSON, the host context, or Host Functions.
+
+```rulescript
+var robot = GetRobot();
+var status = robot.Status;
+var x = robot.Position.X;
+```
+
+Property access supports:
+
+- `Dictionary<string, object?>`
+- `IReadOnlyDictionary<string, object?>`
+- public C# object properties
+
+Accessing a missing property or accessing a property on null throws `RuntimeException`.
+
+## Variables and Assignment
+
+Declare a variable with `var`:
+
+```rulescript
+var distance = 519;
+var result;
+```
+
+Assign with `=`:
+
+```rulescript
+distance = distance + 1;
+result = "OK";
+```
+
+At top level, variables are stored in the shared `RuntimeContext`. Inside a User Function, unqualified assignments always write to that function's local scope.
+
+## Operators and Precedence
+
+From highest to lowest precedence:
+
+| Precedence | Operators | Meaning |
+|---|---|---|
+| 1 | `()` | grouping |
+| 2 | `!`, unary `-` | boolean negation, numeric negation |
+| 3 | `*`, `/`, `%` | multiplication, division, remainder |
+| 4 | `+`, `-` | addition/concatenation, subtraction |
+| 5 | `>`, `>=`, `<`, `<=` | comparison |
+| 6 | `==`, `!=` | equality |
+| 7 | `and` | boolean AND |
+| 8 | `or` | boolean OR |
+
+```rulescript
+var total = 2 + 3 * 4;       // 14
+var grouped = (2 + 3) * 4;   // 20
+var alarm = enabled and distance > 500;
+```
+
+`and`, `or`, and `!` require boolean operands. `+` performs numeric addition when both operands are numbers and string concatenation when a string is involved.
+
+## Conditional Statements
+
+```rulescript
+if distance > 500 then:
+    result = "NG";
+else:
+    result = "OK";
+endif
+```
+
+The condition must evaluate to a boolean. `else` is optional. `end` can replace `endif`:
+
+```rulescript
+if enabled then:
+    result = "enabled";
+end
+```
+
+## While Loops
+
+```rulescript
+var i = 0;
+
+while i < 5:
+    i = i + 1;
+endwhile
+```
+
+The condition must be boolean. `end` can replace `endwhile`.
+
+`RuleScriptEngine.MaxLoopIterations` defaults to `100000` and protects both `while` and `foreach` from accidental infinite loops. A host may disable the limit with `LoopIterationLimitEnabled = false`, but should retain cancellation or `Stop()` support.
+
+## Foreach Loops
+
+```rulescript
+var values = [1, 2, 3];
+var sum = 0;
+
+foreach item in values:
+    sum = sum + item;
+endforeach
+```
+
+`foreach` supports `List<object?>`, `object?[]`, `IEnumerable<object?>`, and strings. Strings iterate as one-character strings. `end` can replace `endforeach`.
+
+## Break and Continue
+
+```rulescript
+foreach item in values:
+    if item == 2 then:
+        continue;
+    endif
+
+    if item > 10 then:
+        break;
+    endif
+endforeach
+```
+
+- `break;` exits the nearest active `while` or `foreach`.
+- `continue;` skips to the next iteration of the nearest active loop.
+- Using either statement outside a loop throws `RuntimeException`.
+
+## User-Defined Functions
+
+Functions must be declared at the top level.
+
+```rulescript
+function Add(left, right):
+    var total = left + right;
+    return total;
+endfunction
+
+result = Add(10, 20);
+```
+
+Rules:
+
+- Parameters and `var` declarations are local to the function.
+- `return expression;` returns a value.
+- `return;` returns null.
+- Reaching `endfunction` without returning also returns null.
+- `return` outside a function throws at runtime.
+- Recursion is intentionally blocked.
+- `end` can replace `endfunction`.
+
+Function lookup order is User Function, Host Function, then built-in function. A User Function can therefore override a Host Function or built-in name.
+
+### Explicit Global Access
+
+Use `global.name` when a function must read or modify the shared `RuntimeContext`:
+
+```rulescript
+var count = 0;
+
+function Increment():
+    global.count = global.count + 1;
+endfunction
+
+Increment();
+result = global.count;
+```
+
+A global read requires the value to exist. A global assignment can create or replace the value.
+
+## Function Calls
+
+Functions can be used as expression statements or nested inside expressions:
+
+```rulescript
+Print("starting");
+var distance = ParseInt(Substring(raw, 6, 3));
+result = ToString(distance);
+```
+
+Argument counts and supported values are validated by the called function. See the [Built-in Function Reference](Built-in-Functions).
+
+## Imports and Modules
+
+### Global Import
+
+```rulescript
+import "common";
+
+result = Shared();
+```
+
+A global import merges exported functions into the current file's function table.
+
+### Alias Import
+
+```rulescript
+import "robot" as robot;
+
+result = robot.GetSensor();
+```
+
+Alias imports do not expose their functions globally. Import names and aliases are case-sensitive.
+
+### Import Rules
+
+- Imports are allowed only at top level.
+- Imported files may contain imports and function declarations, but no top-level executable statements.
+- Relative paths are resolved from the importing file.
+- Extensionless paths use `RuleScriptEngine.ScriptFileExtension` (`.rules` by default).
+- Nested imports are supported.
+- Circular imports throw `RuntimeException` with the import chain.
+- Later global imports replace earlier functions with the same name.
+- Functions in the current file replace globally imported functions with the same name.
+
+## JSON
+
+Use JSON built-ins because RuleScript has no JSON or object literal syntax:
+
+```rulescript
+var payload = JsonParse("{ \"robot\": { \"status\": \"OK\" }, \"items\": [1, 2, 3] }");
+
+var status = payload.robot.status;
+var second = payload.items[1];
+
+if JsonExists(payload, "robot.status") then:
+    result = JsonGet(payload, "robot.status");
+endif
+```
+
+JSON objects become dictionaries, arrays become lists, and numbers become decimal values. `JsonSet` mutates existing dictionaries or lists in place.
+
+## Complete Example
+
+```rulescript
+import "alarm" as alarm;
+
+function Average(values):
+    var total = 0;
+    var count = 0;
+
+    foreach value in values:
+        total = total + value;
+        count = count + 1;
+    endforeach
+
+    if count == 0 then:
+        return 0;
+    endif
+
+    return total / count;
+endfunction
+
+var payload = JsonParse("{ \"readings\": [490, 519, 530] }");
+var average = Average(payload.readings);
+
+if average > 500 then:
+    alarm.Notify("Distance too high: " + ToString(average));
+    result = "NG";
+else:
+    result = "OK";
+endif
+```
+
+## Diagnostics and Common Errors
+
+Syntax and runtime failures include line and column information when available. Common failures include:
+
+- missing semicolons or block terminators
+- using non-boolean conditions
+- undefined local or global variables
+- invalid array indexes
+- missing properties
+- wrong function argument counts
+- imports with missing files, duplicate aliases, or executable top-level code
+- exceeding the loop iteration limit
+
+## Not Available
+
+- typed function parameters
+- cursor-aware typed symbols
+- conditional breakpoints
+- `switch`
+- object literal syntax
+- package management
+- generic collections
+- built-in `delay` / `waitfor` syntax
+
+Typed analysis and typed User/Host Functions are documented under [Typed Functions and Analysis](Typed-Functions-and-Analysis).

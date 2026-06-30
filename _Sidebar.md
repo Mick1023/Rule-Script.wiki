@@ -2,20 +2,20 @@
 
 - [Home](Home)
 
-### v1.1.0 Stable
+### Documentation
 
-- [Overview](v1.1.0-Overview)
-- [API Reference by Class](v1.1.0-API-Reference-by-Class)
-- [Typed Functions and Analysis](v1.1.0-Typed-Functions-and-Analysis)
+- [Getting Started](Getting-Started)
+- [Language Guide](Language-Guide)
+- [Built-in Functions](Built-in-Functions)
+- [Host Integration](Host-Integration)
+- [Debugging and Analysis](Debugging-and-Analysis)
+- [Typed Functions and Analysis](Typed-Functions-and-Analysis)
+- [API Reference by Class](API-Reference-by-Class)
 
-### v1.0.0
+### Releases
 
-- [Overview](v1.0.0-Overview)
-- [Getting Started](v1.0.0-Getting-Started)
-- [Language Guide](v1.0.0-Language-Guide)
-- [Built-in Functions](v1.0.0-Built-in-Functions)
-- [Host Integration](v1.0.0-Host-Integration)
-- [Debugging and Analysis](v1.0.0-Debugging-and-Analysis)
+- [v1.1.0](v1.1.0-Overview)
+- [v1.0.0](v1.0.0-Overview)
 
 ### Repository
 

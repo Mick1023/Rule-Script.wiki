@@ -1,0 +1,294 @@
+# API Reference by Class
+
+This reference covers the current stable public API in one place. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
+
+## Which Class Should I Use?
+
+| Class | Use it for |
+|---|---|
+| `RuleScriptEngine` | Execute scripts, analyze code, register Host Functions, configure imports, breakpoints, and runtime events. |
+| `RuntimeContext` | Exchange variables between the host and a script. |
+| `RuleScriptDebugSession` | Run, pause, continue, step, inspect, and stop a debugging session. |
+| `RuleScriptAnalysisResult` | Read symbols returned by strict static analysis. |
+| `RuleScriptAnalysisAttempt` | Read partial symbols and diagnostics from incomplete code. |
+| `RuleScriptDiagnostic` | Inspect a non-throwing editor diagnostic and its source range. |
+| `RuleScriptVariableSymbol` | Read an analyzed variable name and inferred type. |
+| `RuleScriptFunctionSymbol` | Read a User Function name and parameter signature. |
+| `RuleScriptHostFunctionSymbol` | Read a registered typed Host Function signature. |
+| `RuleScriptParameterSymbol` | Describe or inspect a typed function parameter. |
+| `RuleScriptBreakpoint` | Inspect a breakpoint location and optional condition. |
+| `RuleScriptDebugSnapshot` | Inspect globals, locals, and the call stack at a pause point. |
+| `RuleScriptRuntimeEvent` | Receive line, print, breakpoint, step, and error notifications. |
+| `IImportResolver` | Load scripts from custom storage. |
+| `FileSystemImportResolver` | Load scripts from the local file system. |
+| `Lexer` / `Parser` | Build tokens or an AST without using the high-level engine. |
+| `Interpreter` | Execute an already parsed statement list through the low-level runtime API. |
+
+## `RuleScriptEngine`
+
+Namespace: `RuleScript.Core.Runtime`
+
+This is the primary API for most applications.
+
+### Execution
+
+| Member | Function |
+|---|---|
+| `Execute(string)` | Execute text with a new `RuntimeContext` and return it. |
+| `Execute(string, RuntimeContext)` | Execute text using host-provided variables. |
+| `ExecuteAsync(...)` | Execute text asynchronously; required for asynchronous Host Functions. |
+| `ExecuteFile(string)` | Resolve and execute a script file. |
+| `ExecuteFileAsync(...)` | Resolve and execute a script file asynchronously. |
+| `Stop()` | Request cancellation of the current engine execution. |
+
+```csharp
+var engine = new RuleScriptEngine();
+var context = new RuntimeContext();
+context.Set("Distance", 519);
+
+engine.Execute("result = Distance > 500;", context);
+var result = context.Get<bool>("result");
+```
+
+### Runtime and Project Configuration
+
+| Property | Function |
+|---|---|
+| `MaxLoopIterations` | Maximum iterations allowed for each `while` or `foreach` loop. |
+| `LoopIterationLimitEnabled` | Enable or disable the loop limit. |
+| `WorkingDirectory` | Base directory for relative main-file and import paths. |
+| `ScriptFileExtension` | Extension appended to extensionless paths; default is `.rules`. |
+| `ImportResolver` | Resolver used by file execution and imports. |
+| `StepExecution` | Pause before every executable statement when runtime handlers permit it. |
+
+### Host Functions
+
+| Member | Function |
+|---|---|
+| `RegisterFunction(...)` | Register or replace a synchronous Host Function. |
+| `RegisterFunctionAsync(...)` | Register or replace an asynchronous Host Function. |
+| `UnregisterFunction(string)` | Remove both synchronous and asynchronous registrations with the name. |
+| `ClearFunctions()` | Remove all Host Functions. |
+| `RegisteredFunctionNames` | Snapshot of all registered Host Function names. |
+| `RegisteredHostFunctions` | Typed Host Function signatures registered on the engine. |
+
+Typed overloads accept `IReadOnlyList<RuleScriptParameterSymbol>` and a `RuleScriptValueType` return type. Legacy untyped overloads remain supported.
+
+```csharp
+engine.RegisterFunction(
+    "Add",
+    [
+        new RuleScriptParameterSymbol("left", RuleScriptValueType.Number),
+        new RuleScriptParameterSymbol("right", RuleScriptValueType.Number)
+    ],
+    RuleScriptValueType.Number,
+    args => Convert.ToDouble(args[0]) + Convert.ToDouble(args[1]));
+```
+
+### Analysis
+
+| Member | Function |
+|---|---|
+| `Analyze(string)` | Strictly parse current code and return symbols; throws on syntax errors. |
+| `Analyze(string, line, column)` | Strict analysis plus variables visible at the cursor. |
+| `TryAnalyze(string)` | Return partial symbols and diagnostics for incomplete code. |
+| `TryAnalyze(string, line, column)` | Best-effort analysis plus cursor-visible variables. |
+| `GetVariableNames(RuntimeContext)` | Return a sorted snapshot of runtime variable names. |
+
+Analysis reads current script and import content but does not execute it.
+
+### Breakpoints and Events
+
+| Member | Function |
+|---|---|
+| `AddBreakpoint(...)` | Add a line breakpoint, optionally scoped to a file. |
+| `AddBreakpoint(..., condition)` | Add a conditional breakpoint using a RuleScript boolean expression. |
+| `RemoveBreakpoint(...)` | Remove breakpoints at a file and line. |
+| `ClearBreakpoints()` | Remove every breakpoint. |
+| `Breakpoints` | Snapshot of registered `RuleScriptBreakpoint` values. |
+| `RuntimeEventHandler` | Synchronous runtime-event callback. |
+| `RuntimeEventHandlerAsync` | Asynchronous runtime-event callback. |
+
+## `RuntimeContext`
+
+Namespace: `RuleScript.Core.Runtime`
+
+Stores the variables shared by the host and the running script.
+
+| Member | Function |
+|---|---|
+| `Set(name, value)` | Add or replace a host/script variable. |
+| `Get(name)` / `Get<T>(name)` | Read a variable; throws when missing. |
+| `TryGet(name, out value)` | Read without throwing when missing. |
+| `GetOrDefault(...)` | Read with an untyped or typed fallback value. |
+| `Contains(name)` | Test whether a variable exists. |
+| `Remove(name)` / `Clear()` | Remove one or all variables. |
+| `GetValue(name)` / `SetValue(name, RuntimeValue)` | Access the low-level runtime wrapper. |
+| `Variables` | Read-only snapshot of names and `RuntimeValue` objects. |
+| `VariableNames` | Sorted name snapshot. |
+| `CurrentLocation` | Last source location reported during execution. |
+
+Each execution can reuse an existing context or create a fresh one.
+
+## `RuleScriptDebugSession`
+
+Namespace: `RuleScript.Core.Runtime`
+
+Provides host-controlled debugging on top of a `RuleScriptEngine`.
+
+| Member | Function |
+|---|---|
+| `RunAsync(...)` | Run script text on a background task. |
+| `RunFileAsync(...)` | Run a script file on a background task. |
+| `WaitForPauseAsync(...)` | Wait for a breakpoint or step pause. |
+| `Continue()` | Resume until the next breakpoint or completion. |
+| `StepOver()` | Execute one statement and pause before the next one. |
+| `Stop()` | Cancel a running or paused debug session. |
+| `IsPaused` | Whether the session is currently paused. |
+| `CurrentPause` | Most recent pause `RuleScriptRuntimeEvent`. |
+| `CurrentSnapshot` | Globals, locals, and call stack captured at the pause. |
+| `Context` | Context used by the current or most recent run. |
+| `RuntimeEvent` | Event raised for every runtime notification seen by the session. |
+
+```csharp
+var session = new RuleScriptDebugSession(engine);
+var run = session.RunFileAsync("main.rules");
+
+var pause = await session.WaitForPauseAsync();
+Console.WriteLine(pause.Location.Line);
+session.StepOver();
+pause = await session.WaitForPauseAsync();
+session.Continue();
+
+var context = await run;
+```
+
+## Analysis Classes
+
+### `RuleScriptAnalysisResult`
+
+Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
+
+| Property | Content |
+|---|---|
+| `VariableNames` | All discovered variable names. |
+| `Variables` | Variables with inferred or declared `RuleScriptValueType`. |
+| `VisibleVariableNames` / `VisibleVariables` | Variables visible at the requested cursor. |
+| `UserFunctionNames` / `UserFunctions` | Local and imported User Functions and signatures. |
+| `HostFunctionNames` / `HostFunctions` | Registered Host Functions and typed signatures. |
+| `BuiltinFunctionNames` | Built-ins available to the script. |
+| `FunctionNames` | Combined User, Host, and built-in names. |
+| `ImportAliases` | Aliases declared by imports. |
+
+### `RuleScriptAnalysisAttempt`
+
+| Property | Content |
+|---|---|
+| `Success` | `true` when best-effort parsing completed without diagnostics. |
+| `Symbols` | Partial or complete `RuleScriptAnalysisResult`. |
+| `Diagnostics` | Non-throwing syntax diagnostics. |
+
+### Symbol Classes
+
+| Class | Important properties |
+|---|---|
+| `RuleScriptVariableSymbol` | `Name`, `Type` |
+| `RuleScriptFunctionSymbol` | `Name`, `Parameters` |
+| `RuleScriptHostFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsAsync` |
+| `RuleScriptParameterSymbol` | `Name`, `Type` |
+| `RuleScriptValueType` | `Unknown`, `Any`, `Null`, `Number`, `String`, `Boolean`, `Array`, `Object` |
+
+## Diagnostics and Source Classes
+
+| Class | Function |
+|---|---|
+| `RuleScriptDiagnostic` | Editor diagnostic with `Message`, location fields, token text, source file, and optional `Range`. |
+| `RuleScriptException` | Base class for thrown RuleScript failures and their source information. |
+| `SyntaxException` | Lexer or parser failure. |
+| `RuntimeException` | Runtime or Host Function failure. |
+| `RuleScriptSourceLocation` | File plus optional 1-based line and column. |
+| `RuleScriptSourceRange` | Half-open start/end range; `EndColumn` is exclusive. |
+
+Use exceptions for strict parse/execution failure and `RuleScriptDiagnostic` for non-throwing `TryAnalyze` results.
+
+## Runtime Event and Debug Model Classes
+
+### `RuleScriptRuntimeEvent`
+
+Properties: `Kind`, `Location`, `Message`, `Value`, `Exception`, `Range`, and `DebugSnapshot`.
+
+`RuleScriptRuntimeEventKind` values:
+
+- `CurrentLineChanged`
+- `Print`
+- `BreakpointHit`
+- `StepPaused`
+- `Error`
+
+Handlers return a `RuleScriptExecutionDirective`:
+
+- `Continue`
+- `StepOver`
+
+### `RuleScriptBreakpoint`
+
+Contains `File`, 1-based `Line`, and an optional `Condition` expression.
+
+### `RuleScriptDebugSnapshot`
+
+Contains `Location`, `Globals`, `Locals`, and `CallStack` for the current pause point.
+
+## Import Classes
+
+### `IImportResolver`
+
+Implement this interface to load files from memory, a database, a network store, or another virtual file system.
+
+```csharp
+public interface IImportResolver
+{
+    string GetFullPath(string path);
+    bool Exists(string path);
+    string ReadAllText(string path);
+}
+```
+
+### `FileSystemImportResolver`
+
+The default `IImportResolver`. It normalizes local paths, checks file existence, and reads complete script text.
+
+## Low-Level Language Classes
+
+Most hosts should use `RuleScriptEngine`. The following classes are available when building custom tooling or a lower-level pipeline.
+
+| Class | Public API |
+|---|---|
+| `Lexer` | `Lexer(string source)`, `Tokenize()` |
+| `Token` / `TokenType` | Represent token kind, source text, literal value, line, and column. |
+| `Parser` | `Parser(tokens)`, `Parse()`, `ParseWithDiagnostics()` |
+| `RuleScriptParseResult` | `Statements`, `Diagnostics`, `Success` |
+| `Interpreter` | Construct with `BuiltinFunctions`; execute parsed statements synchronously or asynchronously. |
+| `BuiltinFunctions` | `Names`, `Register`, `Invoke`, `TryInvoke` |
+| `RuntimeValue` | Wrap a runtime value through `Value`, `FromObject`, and `As<T>()`. |
+
+### AST Base Classes
+
+- `Statement` is the base record for executable and declarative statements.
+- `Expression` is the base record for value-producing expressions.
+
+### Statement Records
+
+`VarStatement`, `AssignmentStatement`, `GlobalAssignmentStatement`, `ExpressionStatement`, `IfStatement`, `WhileStatement`, `ForeachStatement`, `FunctionDeclarationStatement`, `ImportStatement`, `ReturnStatement`, `BreakStatement`, and `ContinueStatement`.
+
+### Expression Records
+
+`LiteralExpression`, `IdentifierExpression`, `GlobalIdentifierExpression`, `ArrayExpression`, `UnaryExpression`, `BinaryExpression`, `FunctionCallExpression`, `ModuleFunctionCallExpression`, `IndexExpression`, and `MemberAccessExpression`.
+
+## Related Documentation
+
+- [Getting Started](Getting-Started)
+- [Language Guide](Language-Guide)
+- [Built-in Function Reference](Built-in-Functions)
+- [Host Integration](Host-Integration)
+- [Debugging and Analysis](Debugging-and-Analysis)
+- [Typed Functions and Analysis](Typed-Functions-and-Analysis)
