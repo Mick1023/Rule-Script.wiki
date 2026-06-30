@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents the syntax and runtime behavior of the current stable RuleScript release.
+This guide documents the current stable language plus features marked **v1.3.0+**. The v1.3.0 preview line starts at `v1.3.0-rc1.0`.
 
 ## Basic Syntax Rules
 
@@ -49,7 +49,13 @@ var stopped = false;
 
 ### Null
 
-RuleScript does not provide a `null` literal. Null values can still come from:
+**v1.3.0+:** RuleScript provides the `null` literal:
+
+```rulescript
+var value = null;
+```
+
+Null values can also come from:
 
 - a declaration without an initializer: `var value;`
 - `return;` or a function that reaches its end
@@ -145,6 +151,33 @@ if enabled then:
     result = "enabled";
 end
 ```
+
+## Switch Statements
+
+**v1.3.0+:** `switch` selects the first eligible case and exits automatically without fallthrough.
+
+```rulescript
+switch status:
+    case "ok":
+        result = "Continue";
+    case "warning", "error" when retryCount <= 3:
+        result = "Inspect";
+    case "warning" when retryCount > 3:
+        result = "Escalate";
+    case null:
+        result = "Missing";
+    default:
+        result = "Unknown";
+endswitch
+```
+
+- The switch expression is evaluated once.
+- Labels are compared in source order using `==` equality behavior.
+- Comma-separated labels and consecutive empty labels share a body.
+- A `when` guard runs only after its label matches and must return a boolean.
+- `default` is optional, unique, and last. Omitting it produces an analysis warning.
+- `end` can replace `endswitch`.
+- `break` is unnecessary and retains its loop-control meaning.
 
 ## While Loops
 
@@ -339,13 +372,13 @@ Syntax and runtime failures include line and column information when available. 
 - wrong function argument counts
 - imports with missing files, duplicate aliases, or executable top-level code
 - exceeding the loop iteration limit
+- duplicate or incompatible switch case labels and non-boolean guards
 
 ## Not Available
 
 - typed function parameters
 - cursor-aware typed symbols
 - conditional breakpoints
-- `switch`
 - object literal syntax
 - package management
 - generic collections

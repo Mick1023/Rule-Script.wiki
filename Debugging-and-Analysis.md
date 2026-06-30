@@ -125,6 +125,10 @@ Diagnostic code reference:
 | `RS2003` | `TypeMismatch` | Error |
 | `RS2004` | `DuplicateDeclaration` | Error |
 | `RS2005` | `DuplicateParameter` | Error |
+| `RS2006` | `DuplicateCase` | Error (**v1.3.0+**) |
+| `RS2007` | `MissingDefaultBranch` | Warning (**v1.3.0+**) |
+
+In **v1.3.0+**, `TypeMismatch` also reports statically incompatible switch labels and known non-boolean `when` guards. A guarded duplicate constant is allowed as long as no earlier unguarded label with the same value makes it unreachable.
 
 ## Host-Provided Analysis Variables
 
