@@ -4,25 +4,14 @@ RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriente
 
 ## Current Stable Release
 
-The current stable release is **v1.3.0**. It adds non-fallthrough `switch` statements, guarded and multi-value cases, a `null` literal, and switch-specific diagnostics while preserving v1.2.0 script and host API compatibility.
+The current stable release is **v1.5.0**. It adds script-level parallel execution, ordered parallel expression results, task isolation, cooperative cancellation, and explicit thread-safety metadata for Host Functions. It includes all v1.4.0 structured-data and analysis features.
 
 ```bash
-dotnet add package RuleScript.Core --version 1.3.0
+dotnet add package RuleScript.Core --version 1.5.0
 ```
 
-- [v1.3.0 overview and migration notes](v1.3.0-Overview)
-- [v1.3.0 API reference and examples](v1.3.0-API-Reference)
-
-## Current Prerelease
-
-**v1.4.0-rc1.0** adds object literals, nested assignment, null-safe operators, destructuring, explicit module exports, collection mutation helpers, and richer type analysis.
-
-```bash
-dotnet add package RuleScript.Core --version 1.4.0-rc1.0
-```
-
-- [v1.4.0 overview and migration notes](v1.4.0-Overview)
-- [v1.4.0 API reference and examples](v1.4.0-API-Reference)
+- [v1.5.0 overview and migration notes](v1.5.0-Overview)
+- [v1.5.0 API reference and examples](v1.5.0-API-Reference)
 
 ## Documentation
 
@@ -38,8 +27,9 @@ These pages describe the complete current stable language and API. Versioned pag
 
 ## Release History
 
-- [v1.4.0](v1.4.0-Overview) - current release candidate.
-- [v1.3.0](v1.3.0-Overview) - current stable release.
+- [v1.5.0](v1.5.0-Overview) - current stable release.
+- [v1.4.0](v1.4.0-Overview) - previous stable release.
+- [v1.3.0](v1.3.0-Overview) - previous stable release.
 - [v1.2.0](v1.2.0-Overview) - previous stable release.
 - [v1.1.0](v1.1.0-Overview) - previous stable release.
 - [v1.0.0](v1.0.0-Overview) - initial stable release.

@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents the complete language in the current stable release, v1.3.0.
+This guide documents the complete language in the current stable release, v1.5.0.
 
 ## Basic Syntax Rules
 
@@ -77,10 +77,10 @@ Indexes are zero-based and must be whole-number values within bounds. Index acce
 
 ### Objects and Properties
 
-RuleScript does not have object literal syntax. Objects enter a script through JSON, the host context, or Host Functions.
+Since v1.4.0, object literals use `{ property: value }`. Objects can also enter a script through JSON, the host context, or Host Functions.
 
 ```rulescript
-var robot = GetRobot();
+var robot = { Status: "OK", Position: { X: 519 } };
 var status = robot.Status;
 var x = robot.Position.X;
 ```
@@ -109,6 +109,22 @@ distance = distance + 1;
 result = "OK";
 ```
 
+Since v1.4.0, `const` creates a readonly binding, and assignments may target array elements, object members, nested targets, mutable dictionaries, and writable host-object properties:
+
+```rulescript
+const threshold = 500;
+var robot = { position: { x: 0 }, samples: [1, 2] };
+robot.position.x = 519;
+robot.samples[0] = 42;
+```
+
+Array and object destructuring declare multiple variables from one value:
+
+```rulescript
+var [first, second] = [10, 20];
+var { name, enabled } = { name: "RuleScript", enabled: true };
+```
+
 At top level, variables are stored in the shared `RuntimeContext`. Inside a User Function, unqualified assignments always write to that function's local scope.
 
 ## Operators and Precedence
@@ -125,6 +141,7 @@ From highest to lowest precedence:
 | 6 | `==`, `!=` | equality |
 | 7 | `and` | boolean AND |
 | 8 | `or` | boolean OR |
+| 9 | `??` | null coalescing (since v1.4.0) |
 
 ```rulescript
 var total = 2 + 3 * 4;       // 14
@@ -133,6 +150,8 @@ var alarm = enabled and distance > 500;
 ```
 
 `and`, `or`, and `!` require boolean operands. `+` performs numeric addition when both operands are numbers and string concatenation when a string is involved.
+
+`value?.property` returns null when its receiver is null. `left ?? right` evaluates the right operand only when the left operand is null.
 
 ## Conditional Statements
 
@@ -144,7 +163,7 @@ else:
 endif
 ```
 
-The condition must evaluate to a boolean. `else` is optional. `end` can replace `endif`:
+The condition must evaluate to a boolean. Since v1.4.0, any number of `elseif` branches may appear before the optional `else`. `end` can replace `endif`:
 
 ```rulescript
 if enabled then:
@@ -249,6 +268,47 @@ Rules:
 
 Function lookup order is User Function, Host Function, then built-in function. A User Function can therefore override a Host Function or built-in name.
 
+## Parallel Execution (v1.5.0 only)
+
+> `parallel`, `task`, `endtask`, and `endparallel` were added in **v1.5.0** and are not available in earlier RuleScript versions.
+
+A parallel expression runs every declared task concurrently, waits for all of them, and returns results in declaration order. A task without `return` contributes `null`.
+
+```rulescript
+var values = parallel:
+    task:
+        return LoadA();
+    endtask
+    task:
+        return LoadB();
+    endtask
+endparallel;
+```
+
+A statement-form block runs concurrent work without collecting a result:
+
+```rulescript
+parallel:
+    task:
+        SaveA();
+    endtask
+    task:
+        SaveB();
+    endtask
+endparallel
+```
+
+Rules:
+
+- A `parallel` block must contain at least one `task`; only task blocks are allowed directly inside it.
+- `end` may replace `endtask` and `endparallel`.
+- Task-local variables and User Function call stacks are isolated. The host `RuntimeContext` is shared and synchronized.
+- Concurrent reads and writes are safe, but compound read-modify-write operations are not atomic.
+- Host Functions are denied inside tasks unless registered with `threadSafe: true` or `[RuleScriptFunction(ThreadSafe = true)]`.
+- `Stop()`, cancellation tokens, execution timeout, loop limits, call-depth limits, and statement limits apply cooperatively.
+- A task failure cancels sibling tasks and reports the task's declaration index.
+- v1.5.0 does not add `async`, `await`, locks, channels, task handles, or fire-and-forget execution to the language.
+
 ### Explicit Global Access
 
 Use `global.name` when a function must read or modify the shared `RuntimeContext`:
@@ -311,9 +371,11 @@ Alias imports do not expose their functions globally. Import names and aliases a
 - Later global imports replace earlier functions with the same name.
 - Functions in the current file replace globally imported functions with the same name.
 
+Since v1.4.0, `export function` and `export const` define a module's public surface. Once a module contains any explicit export, unmarked declarations are private. Modules with no explicit exports preserve the earlier implicit function behavior.
+
 ## JSON
 
-Use JSON built-ins because RuleScript has no JSON or object literal syntax:
+Use JSON built-ins to parse and serialize JSON text or to work with dynamic paths:
 
 ```rulescript
 var payload = JsonParse("{ \"robot\": { \"status\": \"OK\" }, \"items\": [1, 2, 3] }");
@@ -376,9 +438,8 @@ Syntax and runtime failures include line and column information when available. 
 
 ## Current Limitations
 
-- object literal syntax
 - package management
 - generic collections
-- built-in `delay` / `waitfor` syntax
+- language-level `async` / `await`, locks, channels, and task handles
 
 Typed function parameters and cursor-aware typed symbols are available and documented under [Typed Functions and Analysis](Typed-Functions-and-Analysis). Conditional breakpoints are available through `RuleScriptEngine.AddBreakpoint` and documented under [Debugging and Analysis](Debugging-and-Analysis#breakpoints).

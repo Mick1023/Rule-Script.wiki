@@ -43,6 +43,41 @@ engine.RegisterFunction(
 
 Typed Host Functions validate argument count and types before invocation and validate the returned value afterward. Equivalent typed overloads are available for `RegisterFunctionAsync`.
 
+## Parallel-Safe Host Functions (v1.5.0)
+
+Host Functions called from a `parallel` task must be explicitly marked thread-safe. Pass `threadSafe: true` only when concurrent calls are safe:
+
+```csharp
+engine.RegisterFunction(
+    "LoadSensor",
+    args => sensorService.Load(args[0]?.ToString()),
+    threadSafe: true);
+
+engine.RegisterFunctionAsync(
+    "LoadSensorAsync",
+    async (args, cancellationToken) =>
+        await sensorService.LoadAsync(args[0]?.ToString(), cancellationToken),
+    threadSafe: true);
+```
+
+The typed sync and async registration overloads also accept `threadSafe`. `RegisteredHostFunctions` and analysis results expose the value through `RuleScriptHostFunctionSymbol.IsThreadSafe`; untyped registrations also report `IsVariadic`.
+
+## Attribute-Based Registration (v1.5.0)
+
+`RegisterFunctions(object)` registers public instance methods decorated with `RuleScriptFunctionAttribute` and returns the number registered. `Name` optionally changes the script-visible name, and `ThreadSafe` permits calls from parallel tasks.
+
+```csharp
+public sealed class SensorFunctions
+{
+    [RuleScriptFunction(Name = "LoadSensor", ThreadSafe = true)]
+    public decimal Load(string name) => 519m;
+}
+
+var count = engine.RegisterFunctions(new SensorFunctions());
+```
+
+Attributed parameters and return values are converted into typed Host Function metadata. Attributed `Task`-returning methods are not supported; register those with `RegisterFunctionAsync`.
+
 ## Runtime Events
 
 ```csharp

@@ -1,8 +1,8 @@
 # API Reference by Class
 
-This reference covers the complete current stable public API in v1.3.0. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
+This reference covers the complete current stable public API in v1.5.0. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
 
-For focused member explanations and runnable switch examples, see the [v1.3.0 API Reference](v1.3.0-API-Reference). Earlier additions remain documented in the [v1.2.0 API Reference](v1.2.0-API-Reference).
+For focused parallel examples, see the [v1.5.0 API Reference](v1.5.0-API-Reference). Structured-data additions remain documented in the [v1.4.0 API Reference](v1.4.0-API-Reference).
 
 ## Which Class Should I Use?
 
@@ -19,7 +19,9 @@ For focused member explanations and runnable switch examples, see the [v1.3.0 AP
 | `RuleScriptVariableSymbol` | Read an analyzed variable name and inferred type. |
 | `RuleScriptFunctionSymbol` | Read a User Function name and parameter signature. |
 | `RuleScriptHostFunctionSymbol` | Read a registered typed Host Function signature. |
+| `RuleScriptBuiltinFunctionSymbol` | **Since v1.4.0.** Read a typed built-in function signature. |
 | `RuleScriptParameterSymbol` | Describe or inspect a typed function parameter. |
+| `RuleScriptFunctionAttribute` | **Since v1.5.0.** Register decorated public instance methods and declare their script name/thread safety. |
 | `RuleScriptBreakpoint` | Inspect a breakpoint location and optional condition. |
 | `RuleScriptDebugSnapshot` | Inspect globals, locals, and the call stack at a pause point. |
 | `RuleScriptRuntimeEvent` | Receive line, print, breakpoint, step, and error notifications. |
@@ -28,6 +30,7 @@ For focused member explanations and runnable switch examples, see the [v1.3.0 AP
 | `Lexer` / `Parser` | Build tokens or an AST without using the high-level engine. |
 | `Interpreter` | Execute an already parsed statement list through the low-level runtime API. |
 | `SwitchStatement` / `SwitchCase` / `SwitchLabel` | **Since v1.3.0.** Inspect parsed switch syntax and optional case guards. |
+| `ParallelStatementSyntax` / `ParallelExpressionSyntax` / `TaskBlockSyntax` | **Since v1.5.0.** Inspect parsed parallel blocks and their tasks. |
 
 ## `RuleScriptEngine`
 
@@ -78,12 +81,13 @@ var result = context.Get<bool>("result");
 |---|---|
 | `RegisterFunction(...)` | Register or replace a synchronous Host Function. |
 | `RegisterFunctionAsync(...)` | Register or replace an asynchronous Host Function. |
+| `RegisterFunctions(object)` | **Since v1.5.0.** Register decorated public instance methods; returns the count registered. |
 | `UnregisterFunction(string)` | Remove both synchronous and asynchronous registrations with the name. |
 | `ClearFunctions()` | Remove all Host Functions. |
 | `RegisteredFunctionNames` | Snapshot of all registered Host Function names. |
 | `RegisteredHostFunctions` | Typed Host Function signatures registered on the engine. |
 
-Typed overloads accept `IReadOnlyList<RuleScriptParameterSymbol>` and a `RuleScriptValueType` return type. Legacy untyped overloads remain supported.
+Typed overloads accept `IReadOnlyList<RuleScriptParameterSymbol>` and a `RuleScriptValueType` return type. Legacy untyped overloads remain supported. Since v1.5.0, sync and async overloads accepting `threadSafe` mark functions that may run inside parallel tasks.
 
 ```csharp
 engine.RegisterFunction(
@@ -95,6 +99,17 @@ engine.RegisterFunction(
     RuleScriptValueType.Number,
     args => Convert.ToDouble(args[0]) + Convert.ToDouble(args[1]));
 ```
+
+### `RuleScriptFunctionAttribute` (v1.5.0)
+
+Apply this attribute to public instance methods consumed by `RegisterFunctions(object)`.
+
+| Property | Function |
+|---|---|
+| `Name` | Optional script-visible name; the CLR method name is used when omitted. |
+| `ThreadSafe` | Allows the function to be invoked from v1.5.0 parallel tasks. |
+
+`RegisterFunctions` infers parameter and return metadata from CLR types. Attributed asynchronous methods are not supported; use `RegisterFunctionAsync` for them.
 
 ### Analysis
 
@@ -192,6 +207,7 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 | `UserFunctionNames` / `UserFunctions` | Local and imported User Functions and signatures. |
 | `HostFunctionNames` / `HostFunctions` | Registered Host Functions and typed signatures. |
 | `BuiltinFunctionNames` | Built-ins available to the script. |
+| `BuiltinFunctions` | **Since v1.4.0.** Typed built-in signatures. |
 | `FunctionNames` | Combined User, Host, and built-in names. |
 | `ImportAliases` | Aliases declared by imports. |
 | `Diagnostics` | **Since v1.2.0.** Semantic diagnostics produced by strict analysis. |
@@ -208,9 +224,10 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 
 | Class | Important properties |
 |---|---|
-| `RuleScriptVariableSymbol` | `Name`, `Type` |
-| `RuleScriptFunctionSymbol` | `Name`, `Parameters` |
-| `RuleScriptHostFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsAsync` |
+| `RuleScriptVariableSymbol` | `Name`, `Type`, `IsReadOnly`, `IsExported` |
+| `RuleScriptFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsReturnTypeNullable`, `IsExported` |
+| `RuleScriptHostFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsAsync`, `IsThreadSafe`, `IsVariadic` |
+| `RuleScriptBuiltinFunctionSymbol` | `Name`, `Parameters`, `ReturnType` |
 | `RuleScriptParameterSymbol` | `Name`, `Type` |
 | `RuleScriptValueType` | `Unknown`, `Any`, `Null`, `Number`, `String`, `Boolean`, `Array`, `Object` |
 
@@ -219,7 +236,7 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 | Class | Function |
 |---|---|
 | `RuleScriptDiagnostic` | Editor diagnostic with `Message`, location fields, token text, source file, and optional `Range`. `Code` and `Severity` are available **since v1.2.0**. |
-| `RuleScriptDiagnosticCodes` | **Since v1.2.0.** Stable diagnostic constants. `DuplicateCase` and `MissingDefaultBranch` were added in **v1.3.0**. |
+| `RuleScriptDiagnosticCodes` | Stable diagnostic constants. `DuplicateCase` and `MissingDefaultBranch` were added in v1.3.0; `PropertyNotFound` through `DuplicateObjectProperty` in v1.4.0; parallel codes `RS3001` through `RS3008` in v1.5.0. |
 | `RuleScriptDiagnosticSeverity` | **Since v1.2.0.** `Info`, `Warning`, and `Error`. |
 | `RuleScriptException` | Base class for thrown RuleScript failures and their source information. |
 | `SyntaxException` | Lexer or parser failure. |
@@ -282,7 +299,7 @@ Most hosts should use `RuleScriptEngine`. The following classes are available wh
 | Class | Public API |
 |---|---|
 | `Lexer` | `Lexer(string source)`, `Tokenize()` |
-| `Token` / `TokenType` | Represent token kind, source text, literal value, line, and column. `Null`, `Switch`, `Case`, `Default`, `When`, and `EndSwitch` were added in **v1.3.0**. |
+| `Token` / `TokenType` | Represent token kind, source text, literal value, line, and column. v1.5.0 adds `Parallel`, `Task`, `EndParallel`, and `EndTask`. |
 | `Parser` | `Parser(tokens)`, `Parse()`, `ParseWithDiagnostics()` |
 | `RuleScriptParseResult` | `Statements`, `Diagnostics`, `Success` |
 | `Interpreter` | Construct with `BuiltinFunctions`; execute parsed statements synchronously or asynchronously. |
@@ -300,9 +317,19 @@ Most hosts should use `RuleScriptEngine`. The following classes are available wh
 
 **Since v1.3.0:** `SwitchStatement` contains ordered `SwitchCase` records; each case contains one or more `SwitchLabel` records with an optional `Guard` expression.
 
+**Since v1.4.0:** `ConstStatement`, `TargetAssignmentStatement`, and `DestructuringVarStatement`, plus `ArrayDestructuringPattern` and `ObjectDestructuringPattern`.
+
+**Since v1.5.0:** `ParallelStatementSyntax` contains ordered `TaskBlockSyntax` records.
+
+`FunctionParameterDefinition` describes a parsed function parameter through `Name` and optional `TypeName`; `FunctionDeclarationStatement.ParameterDefinitions` exposes these typed definitions while `Parameters` remains the name-only view.
+
 ### Expression Records
 
 `LiteralExpression`, `IdentifierExpression`, `GlobalIdentifierExpression`, `ArrayExpression`, `UnaryExpression`, `BinaryExpression`, `FunctionCallExpression`, `ModuleFunctionCallExpression`, `IndexExpression`, and `MemberAccessExpression`.
+
+**Since v1.4.0:** `ObjectLiteralExpression`, `ObjectProperty`, `ConditionalMemberAccessExpression`, and `NullCoalescingExpression`.
+
+**Since v1.5.0:** `ParallelExpressionSyntax` contains ordered `TaskBlockSyntax` records and evaluates to an ordered result array.
 
 ## Related Documentation
 

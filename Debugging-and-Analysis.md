@@ -127,6 +127,21 @@ Diagnostic code reference:
 | `RS2005` | `DuplicateParameter` | Error |
 | `RS2006` | `DuplicateCase` | Error (since v1.3.0) |
 | `RS2007` | `MissingDefaultBranch` | Warning (since v1.3.0) |
+| `RS2008` | `PropertyNotFound` | Error (since v1.4.0) |
+| `RS2009` | `InvalidAssignment` | Error (since v1.4.0) |
+| `RS2010` | `CannotAssignToReadonly` | Error (since v1.4.0) |
+| `RS2011` | `IndexTypeError` | Error (since v1.4.0) |
+| `RS2012` | `NullAccess` | Error (since v1.4.0) |
+| `RS2013` | `InvalidNullCoalescing` | Error (since v1.4.0) |
+| `RS2014` | `DuplicateObjectProperty` | Error (since v1.4.0) |
+| `RS3001` | `ParallelRequiresTask` | Error (since v1.5.0) |
+| `RS3002` | `TaskOutsideParallel` | Error (since v1.5.0) |
+| `RS3003` | `ParallelTaskFailed` | Error (since v1.5.0) |
+| `RS3004` | `ParallelCancelled` | Error (since v1.5.0) |
+| `RS3005` | `HostFunctionNotThreadSafe` | Error (since v1.5.0) |
+| `RS3006` | `ParallelReturnTypeMismatch` | Error (since v1.5.0) |
+| `RS3007` | `InvalidParallelBlock` | Error (since v1.5.0) |
+| `RS3008` | `InvalidTaskBlock` | Error (since v1.5.0) |
 
 Since **v1.3.0**, `TypeMismatch` also reports statically incompatible switch labels and known non-boolean `when` guards. A guarded duplicate constant is allowed as long as no earlier unguarded label with the same value makes it unreachable.
 
@@ -190,4 +205,4 @@ Console.WriteLine(first.Diagnostics.Count);  // contains undefined-function erro
 Console.WriteLine(second.Diagnostics.Count); // 0
 ```
 
-See the [API Reference by Class](API-Reference-by-Class) for the complete current API, or the [v1.3.0 API Reference and Examples](v1.3.0-API-Reference) for switch-specific types and diagnostics.
+See the [API Reference by Class](API-Reference-by-Class) for the complete current API, or the [v1.5.0 API Reference and Examples](v1.5.0-API-Reference) for parallel-specific types and diagnostics.

@@ -46,6 +46,9 @@ Array helper functions mutate the supplied array when applicable.
 | `ArrayRemove(array, value)` | Removes the first matching value and reports success. |
 | `ArrayContains(array, value)` | Tests whether the array contains a value. |
 | `ArrayClear(array)` | Removes all items and returns the array. |
+| `ArrayInsert(array, index, value)` | **Since v1.4.0.** Inserts a value and returns the same array. |
+| `ArrayRemoveAt(array, index)` | **Since v1.4.0.** Removes and returns the indexed value. |
+| `ArraySort(array)` | **Since v1.4.0.** Sorts a homogeneous number or string array in place and returns it. |
 
 ```rulescript
 var values = [1, 2];
@@ -83,4 +86,11 @@ JsonSet(payload, "items.0.name", "B");
 var json = JsonStringify(payload);
 ```
 
-`JsonSet` mutates dictionaries and lists in place. JSON built-ins do not introduce JSON literal syntax; JSON must enter through a string or host value.
+`JsonSet` mutates dictionaries and lists in place. Since v1.4.0, scripts may also create structured values with object literals.
+
+## Objects
+
+| Function | Description |
+|---|---|
+| `ObjectKeys(object)` | **Since v1.4.0.** Returns property names in ordinal sort order. |
+| `ObjectContainsKey(object, key)` | **Since v1.4.0.** Tests whether a property exists. |
