@@ -13,6 +13,17 @@ dotnet add package RuleScript.Core --version 1.3.0
 - [v1.3.0 overview and migration notes](v1.3.0-Overview)
 - [v1.3.0 API reference and examples](v1.3.0-API-Reference)
 
+## Current Prerelease
+
+**v1.4.0-rc1.0** adds object literals, nested assignment, null-safe operators, destructuring, explicit module exports, collection mutation helpers, and richer type analysis.
+
+```bash
+dotnet add package RuleScript.Core --version 1.4.0-rc1.0
+```
+
+- [v1.4.0 overview and migration notes](v1.4.0-Overview)
+- [v1.4.0 API reference and examples](v1.4.0-API-Reference)
+
 ## Documentation
 
 - [Getting Started](Getting-Started)
@@ -27,6 +38,7 @@ These pages describe the complete current stable language and API. Versioned pag
 
 ## Release History
 
+- [v1.4.0](v1.4.0-Overview) - current release candidate.
 - [v1.3.0](v1.3.0-Overview) - current stable release.
 - [v1.2.0](v1.2.0-Overview) - previous stable release.
 - [v1.1.0](v1.1.0-Overview) - previous stable release.
