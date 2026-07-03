@@ -62,21 +62,43 @@ engine.RegisterFunctionAsync(
 
 The typed sync and async registration overloads also accept `threadSafe`. `RegisteredHostFunctions` and analysis results expose the value through `RuleScriptHostFunctionSymbol.IsThreadSafe`; untyped registrations also report `IsVariadic`.
 
-## Attribute-Based Registration (v1.5.0)
+## Attribute-Based Registration
 
-`RegisterFunctions(object)` registers public instance methods decorated with `RuleScriptFunctionAttribute` and returns the number registered. `Name` optionally changes the script-visible name, and `ThreadSafe` permits calls from parallel tasks.
+`RegisterFunctions(object)` registers public instance methods decorated with `RuleScriptFunctionAttribute` and returns the number registered. `Name` optionally changes the script-visible name, `ThreadSafe` permits calls from parallel tasks, and since v1.6.0, `Documentation` exposes editor metadata.
 
 ```csharp
 public sealed class SensorFunctions
 {
-    [RuleScriptFunction(Name = "LoadSensor", ThreadSafe = true)]
+    [RuleScriptFunction(
+        Name = "LoadSensor",
+        ThreadSafe = true,
+        Documentation = "Loads a sensor reading by name.")]
     public decimal Load(string name) => 519m;
 }
 
 var count = engine.RegisterFunctions(new SensorFunctions());
 ```
 
-Attributed parameters and return values are converted into typed Host Function metadata. Attributed `Task`-returning methods are not supported; register those with `RegisterFunctionAsync`.
+Attributed parameters and return values are converted into typed Host Function metadata. Since v1.6.0, attributed methods may return `Task` or `Task<T>` and are registered through the asynchronous Host Function path. A final `CancellationToken` parameter is supplied by the engine and is not exposed as a script argument.
+
+## Host Function Options and Documentation (v1.6.0)
+
+Use `RuleScriptHostFunctionOptions` when registration needs typed metadata, thread-safety, and documentation without adding more positional overload arguments:
+
+```csharp
+engine.RegisterFunction(
+    "FindPlayer",
+    args => FindPlayer(args[0]),
+    new RuleScriptHostFunctionOptions
+    {
+        Parameters = [new RuleScriptParameterSymbol("id", RuleScriptValueType.Number)],
+        ReturnType = RuleScriptValueType.String,
+        ThreadSafe = true,
+        Documentation = "Finds a player by ID."
+    });
+```
+
+The same options type is available for `RegisterFunctionAsync`. Registered documentation appears in `RuleScriptEngine.RegisteredHostFunctions` and `RuleScriptAnalysisResult.HostFunctions`.
 
 ## Runtime Events
 

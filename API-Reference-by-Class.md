@@ -1,8 +1,8 @@
 # API Reference by Class
 
-This reference covers the complete current stable public API in v1.5.0. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
+This reference covers the complete current stable public API in v1.6.0. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
 
-For focused parallel examples, see the [v1.5.0 API Reference](v1.5.0-API-Reference). Structured-data additions remain documented in the [v1.4.0 API Reference](v1.4.0-API-Reference).
+For focused formatting and editor metadata examples, see the [v1.6.0 API Reference](v1.6.0-API-Reference). Parallel examples remain documented in the [v1.5.0 API Reference](v1.5.0-API-Reference).
 
 ## Which Class Should I Use?
 
@@ -21,7 +21,10 @@ For focused parallel examples, see the [v1.5.0 API Reference](v1.5.0-API-Referen
 | `RuleScriptHostFunctionSymbol` | Read a registered typed Host Function signature. |
 | `RuleScriptBuiltinFunctionSymbol` | **Since v1.4.0.** Read a typed built-in function signature. |
 | `RuleScriptParameterSymbol` | Describe or inspect a typed function parameter. |
-| `RuleScriptFunctionAttribute` | **Since v1.5.0.** Register decorated public instance methods and declare their script name/thread safety. |
+| `RuleScriptFunctionAttribute` | **Since v1.5.0.** Register decorated public instance methods and declare their script name/thread safety. v1.6.0 adds documentation metadata and attributed async support. |
+| `RuleScriptHostFunctionOptions` | **Since v1.6.0.** Register Host Functions with typed metadata, thread safety, and documentation through one options object. |
+| `RuleScriptFormatter` | **Since v1.6.0.** Format valid RuleScript source while preserving comments and editor directives. |
+| `RuleScriptLanguageService` / `RuleScriptRegion` | **Since v1.6.0.** Read editor regions and function documentation metadata. |
 | `RuleScriptBreakpoint` | Inspect a breakpoint location and optional condition. |
 | `RuleScriptDebugSnapshot` | Inspect globals, locals, and the call stack at a pause point. |
 | `RuleScriptRuntimeEvent` | Receive line, print, breakpoint, step, and error notifications. |
@@ -87,7 +90,7 @@ var result = context.Get<bool>("result");
 | `RegisteredFunctionNames` | Snapshot of all registered Host Function names. |
 | `RegisteredHostFunctions` | Typed Host Function signatures registered on the engine. |
 
-Typed overloads accept `IReadOnlyList<RuleScriptParameterSymbol>` and a `RuleScriptValueType` return type. Legacy untyped overloads remain supported. Since v1.5.0, sync and async overloads accepting `threadSafe` mark functions that may run inside parallel tasks.
+Typed overloads accept `IReadOnlyList<RuleScriptParameterSymbol>` and a `RuleScriptValueType` return type. Legacy untyped overloads remain supported. Since v1.5.0, sync and async overloads accepting `threadSafe` mark functions that may run inside parallel tasks. Since v1.6.0, options-based overloads accept `RuleScriptHostFunctionOptions` for parameters, return type, thread safety, and documentation.
 
 ```csharp
 engine.RegisterFunction(
@@ -100,7 +103,7 @@ engine.RegisterFunction(
     args => Convert.ToDouble(args[0]) + Convert.ToDouble(args[1]));
 ```
 
-### `RuleScriptFunctionAttribute` (v1.5.0)
+### `RuleScriptFunctionAttribute`
 
 Apply this attribute to public instance methods consumed by `RegisterFunctions(object)`.
 
@@ -108,8 +111,18 @@ Apply this attribute to public instance methods consumed by `RegisterFunctions(o
 |---|---|
 | `Name` | Optional script-visible name; the CLR method name is used when omitted. |
 | `ThreadSafe` | Allows the function to be invoked from v1.5.0 parallel tasks. |
+| `Documentation` | **Since v1.6.0.** Exposes Host Function documentation to analysis and editor tooling. |
 
-`RegisterFunctions` infers parameter and return metadata from CLR types. Attributed asynchronous methods are not supported; use `RegisterFunctionAsync` for them.
+`RegisterFunctions` infers parameter and return metadata from CLR types. Since v1.6.0, attributed methods may return `Task` or `Task<T>`; a final `CancellationToken` parameter is injected by the engine and omitted from script-visible metadata.
+
+### Formatting and Editor Metadata (v1.6.0)
+
+| Member | Function |
+|---|---|
+| `RuleScriptFormatter.Format(source)` | Format valid source with canonical spacing, four-space indentation, normalized block layout, and preserved comments/directives. |
+| `RuleScriptLanguageService.GetRegions(source)` | Return named, nested `#region` / `#endregion` source ranges. |
+| `RuleScriptLanguageService.GetFunctionDocumentation(source, functionName)` | Return normalized `///` documentation for a user function. |
+| `Parser.Regions` | Exposes region metadata after parsing. |
 
 ### Analysis
 
@@ -225,9 +238,9 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 | Class | Important properties |
 |---|---|
 | `RuleScriptVariableSymbol` | `Name`, `Type`, `IsReadOnly`, `IsExported` |
-| `RuleScriptFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsReturnTypeNullable`, `IsExported` |
-| `RuleScriptHostFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsAsync`, `IsThreadSafe`, `IsVariadic` |
-| `RuleScriptBuiltinFunctionSymbol` | `Name`, `Parameters`, `ReturnType` |
+| `RuleScriptFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsReturnTypeNullable`, `IsExported`, `Documentation` |
+| `RuleScriptHostFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsAsync`, `IsThreadSafe`, `IsVariadic`, `Documentation` |
+| `RuleScriptBuiltinFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `Documentation` |
 | `RuleScriptParameterSymbol` | `Name`, `Type` |
 | `RuleScriptValueType` | `Unknown`, `Any`, `Null`, `Number`, `String`, `Boolean`, `Array`, `Object` |
 
@@ -299,7 +312,7 @@ Most hosts should use `RuleScriptEngine`. The following classes are available wh
 | Class | Public API |
 |---|---|
 | `Lexer` | `Lexer(string source)`, `Tokenize()` |
-| `Token` / `TokenType` | Represent token kind, source text, literal value, line, and column. v1.5.0 adds `Parallel`, `Task`, `EndParallel`, and `EndTask`. |
+| `Token` / `TokenType` | Represent token kind, source text, literal value, line, and column. v1.5.0 adds `Parallel`, `Task`, `EndParallel`, and `EndTask`; v1.6.0 adds comment and region token kinds for tooling. |
 | `Parser` | `Parser(tokens)`, `Parse()`, `ParseWithDiagnostics()` |
 | `RuleScriptParseResult` | `Statements`, `Diagnostics`, `Success` |
 | `Interpreter` | Construct with `BuiltinFunctions`; execute parsed statements synchronously or asynchronously. |

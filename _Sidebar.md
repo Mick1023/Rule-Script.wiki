@@ -14,6 +14,8 @@
 
 ### Releases
 
+- [v1.6.0 Overview](v1.6.0-Overview)
+- [v1.6.0 API Examples](v1.6.0-API-Reference)
 - [v1.5.0 Overview](v1.5.0-Overview)
 - [v1.5.0 API Examples](v1.5.0-API-Reference)
 - [v1.4.0 Overview](v1.4.0-Overview)
@@ -28,6 +30,7 @@
 ### Repository
 
 - [Source Code](https://github.com/Mick1023/Rule-Script)
+- [v1.6.0 Release](https://github.com/Mick1023/Rule-Script/releases/tag/v1.6.0)
 - [v1.5.0 Release](https://github.com/Mick1023/Rule-Script/releases/tag/v1.5.0)
 - [v1.4.0 Release](https://github.com/Mick1023/Rule-Script/releases/tag/v1.4.0)
 - [v1.3.0 Release](https://github.com/Mick1023/Rule-Script/releases/tag/v1.3.0)

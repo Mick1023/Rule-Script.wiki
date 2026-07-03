@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents the complete language in the current stable release, v1.5.0.
+This guide documents the complete language in the current stable release, v1.6.0.
 
 ## Basic Syntax Rules
 
@@ -9,11 +9,29 @@ This guide documents the complete language in the current stable release, v1.5.0
 - Block headers end with `:`.
 - Whitespace is not significant outside strings.
 - `//` starts a single-line comment.
+- `/* ... */` creates a multi-line comment.
+- `///` creates documentation metadata for the following function.
+- `#region` and `#endregion` create editor folding regions.
 
 ```rulescript
 // A comment
 var distance = 519;
 result = distance + 1;
+```
+
+Since v1.6.0, comments and editor directives have no runtime effect:
+
+```rulescript
+#region Player
+/// Gets a player name.
+/// @param id Player ID
+/// @return Player name
+function GetPlayerName(id):
+    /* Host applications can read this documentation
+       through analysis metadata. */
+    return "Player";
+endfunction
+#endregion
 ```
 
 ## Values
@@ -268,7 +286,7 @@ Rules:
 
 Function lookup order is User Function, Host Function, then built-in function. A User Function can therefore override a Host Function or built-in name.
 
-## Parallel Execution (v1.5.0 only)
+## Parallel Execution (v1.5.0)
 
 > `parallel`, `task`, `endtask`, and `endparallel` were added in **v1.5.0** and are not available in earlier RuleScript versions.
 

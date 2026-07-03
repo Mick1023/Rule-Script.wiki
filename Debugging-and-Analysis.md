@@ -100,6 +100,18 @@ IReadOnlyList<RuleScriptVariableSymbol> completionVariables =
 
 `Success` is `false` when at least one diagnostic has `Error` severity. Warnings, such as an unresolved runtime variable, do not make it false.
 
+## Formatting, Regions, and Documentation (v1.6.0)
+
+Use `RuleScriptFormatter.Format(source)` from `RuleScript.Core.Formatting` to normalize valid source with four-space indentation, canonical spacing, normalized block layout, preserved blank lines, and preserved comments/directives.
+
+```csharp
+using RuleScript.Core.Formatting;
+
+var formatted = RuleScriptFormatter.Format(source);
+```
+
+`RuleScriptLanguageService.GetRegions(source)` returns named, nested source ranges for `#region` and `#endregion` editor folding. `RuleScriptLanguageService.GetFunctionDocumentation(source, functionName)` returns the normalized `///` block attached to a user function. The same user-function documentation appears on `RuleScriptFunctionSymbol.Documentation`.
+
 ## Semantic Diagnostics
 
 v1.2.0 reports undefined variables and functions, incompatible known types, duplicate declarations, and duplicate parameters. Use codes for program logic and messages for display.
@@ -205,4 +217,4 @@ Console.WriteLine(first.Diagnostics.Count);  // contains undefined-function erro
 Console.WriteLine(second.Diagnostics.Count); // 0
 ```
 
-See the [API Reference by Class](API-Reference-by-Class) for the complete current API, or the [v1.5.0 API Reference and Examples](v1.5.0-API-Reference) for parallel-specific types and diagnostics.
+See the [API Reference by Class](API-Reference-by-Class) for the complete current API, or the [v1.6.0 API Reference and Examples](v1.6.0-API-Reference) for formatting and editor metadata APIs.

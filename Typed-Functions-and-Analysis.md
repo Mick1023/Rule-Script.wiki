@@ -42,6 +42,7 @@ var hostFunctions = symbols.HostFunctions;
 - `Variables` contains variable names and inferred `RuleScriptValueType` values.
 - `UserFunctions` contains User Function names, input parameters, inferred return type, nullability, and export metadata.
 - `HostFunctions` contains typed Host Function parameters, return types, async flags, and since v1.5.0, `IsThreadSafe` and `IsVariadic` metadata.
+- Since v1.6.0, User Functions and Host Functions can expose `Documentation` metadata for editor hovers and completion details.
 - `BuiltinFunctions` contains typed built-in signatures (since v1.4.0).
 
 ## Cursor-Aware Completion

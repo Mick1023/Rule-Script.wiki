@@ -3,7 +3,7 @@
 ## Install RuleScript
 
 ```bash
-dotnet add package RuleScript.Core --version 1.5.0
+dotnet add package RuleScript.Core --version 1.6.0
 ```
 
 ## Execute a Script
@@ -57,4 +57,4 @@ var context = await engine.ExecuteAsync("""
 
 Use `Stop()` or a cancellation token to stop active asynchronous work.
 
-Continue with the [Language Guide](Language-Guide) for complete syntax, including the v1.5.0-only `parallel` and `task` blocks, or the [API Reference by Class](API-Reference-by-Class) for host APIs.
+Continue with the [Language Guide](Language-Guide) for complete syntax, including v1.6.0 comments, regions, documentation comments, and v1.5.0 `parallel` and `task` blocks, or the [API Reference by Class](API-Reference-by-Class) for host APIs.
