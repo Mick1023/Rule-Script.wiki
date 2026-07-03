@@ -14,6 +14,8 @@
 
 ### Releases
 
+- [v1.6.0 Overview](v1.6.0-Overview)
+- [v1.6.0 API Reference](v1.6.0-API-Reference)
 - [v1.5.0 Overview](v1.5.0-Overview)
 - [v1.5.0 API Examples](v1.5.0-API-Reference)
 - [v1.4.0 Overview](v1.4.0-Overview)
