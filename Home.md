@@ -4,14 +4,14 @@ RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriente
 
 ## Current Stable Release
 
-The current stable release is **v1.6.0**. It adds source formatting, multi-line comments, editor regions, documentation comments, Host Function documentation metadata, and attributed async Host Function discovery. It includes all v1.5.0 parallel execution features.
+The current stable release is **v1.8.0**. It is a maintenance-focused editor and analyzer infrastructure release that adds unified function symbols, shared source range mapping, reusable document analysis, and analysis caching. It includes the v1.7.0 navigation APIs and all v1.6.0 formatting and editor metadata features.
 
 ```bash
-dotnet add package RuleScript.Core --version 1.6.0
+dotnet add package RuleScript.Core --version 1.8.0
 ```
 
-- [v1.6.0 overview and migration notes](v1.6.0-Overview)
-- [v1.6.0 API reference and examples](v1.6.0-API-Reference)
+- [v1.8.0 overview and migration notes](v1.8.0-Overview)
+- [v1.8.0 API reference and examples](v1.8.0-API-Reference)
 
 ## Documentation
 
@@ -27,7 +27,9 @@ These pages describe the complete current stable language and API. Versioned pag
 
 ## Release History
 
-- [v1.6.0](v1.6.0-Overview) - current stable release.
+- [v1.8.0](v1.8.0-Overview) - current stable release.
+- [v1.7.0](v1.7.0-Overview) - previous stable release.
+- [v1.6.0](v1.6.0-Overview) - previous stable release.
 - [v1.5.0](v1.5.0-Overview) - previous stable release.
 - [v1.4.0](v1.4.0-Overview) - previous stable release.
 - [v1.3.0](v1.3.0-Overview) - previous stable release.

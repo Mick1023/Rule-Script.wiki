@@ -1,8 +1,8 @@
 # API Reference by Class
 
-This reference covers the complete current stable public API in v1.6.0. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
+This reference covers the complete current stable public API in v1.8.0. It is organized by class so host applications can quickly choose the correct entry point without navigating by release version.
 
-For focused formatting and editor metadata examples, see the [v1.6.0 API Reference](v1.6.0-API-Reference). Parallel examples remain documented in the [v1.5.0 API Reference](v1.5.0-API-Reference).
+For reusable document analysis, navigation, and unified function symbol examples, see the [v1.8.0 API Reference](v1.8.0-API-Reference). Formatting and editor metadata examples remain documented in the [v1.6.0 API Reference](v1.6.0-API-Reference), and parallel examples remain documented in the [v1.5.0 API Reference](v1.5.0-API-Reference).
 
 ## Which Class Should I Use?
 
@@ -11,20 +11,25 @@ For focused formatting and editor metadata examples, see the [v1.6.0 API Referen
 | `RuleScriptEngine` | Execute scripts, analyze code, register Host Functions, configure imports, breakpoints, and runtime events. |
 | `RuntimeContext` | Exchange variables between the host and a script. |
 | `RuleScriptDebugSession` | Run, pause, continue, step, inspect, and stop a debugging session. |
-| `RuleScriptAnalysisResult` | Read symbols returned by strict static analysis. |
+| `RuleScriptAnalysisResult` | Read diagnostics and symbols returned by strict static analysis. v1.8.0 adds unified function symbols through `Functions`. |
 | `RuleScriptAnalysisAttempt` | Read partial symbols and diagnostics from incomplete code. |
+| `RuleScriptAnalysisCache` | **Since v1.8.0.** Reuse per-document parse and analysis results in editor integrations. |
+| `RuleScriptDocumentAnalysisResult` | **Since v1.8.0.** Hold source, tokens, statements, regions, and semantic analysis for one document. |
 | `RuleScriptDiagnostic` | Inspect a non-throwing editor diagnostic and its source range. |
 | `RuleScriptDiagnosticCodes` | **Since v1.2.0.** Use stable machine-readable semantic diagnostic codes. |
 | `RuleScriptDiagnosticSeverity` | **Since v1.2.0.** Distinguish `Info`, `Warning`, and `Error` diagnostics. |
 | `RuleScriptVariableSymbol` | Read an analyzed variable name and inferred type. |
-| `RuleScriptFunctionSymbol` | Read a User Function name and parameter signature. |
-| `RuleScriptHostFunctionSymbol` | Read a registered typed Host Function signature. |
-| `RuleScriptBuiltinFunctionSymbol` | **Since v1.4.0.** Read a typed built-in function signature. |
+| `RuleScriptFunctionSymbol` | Read a unified function symbol for user, imported, host, and built-in functions. v1.8.0 adds `Kind`, source ranges, and origin-specific metadata. |
+| `RuleScriptHostFunctionSymbol` | Read a registered typed Host Function signature. In v1.8.0, this remains as a compatibility adapter; prefer `RuleScriptFunctionSymbol`. |
+| `RuleScriptBuiltinFunctionSymbol` | **Since v1.4.0.** Read a typed built-in function signature. In v1.8.0, this remains as a compatibility adapter; prefer `RuleScriptFunctionSymbol`. |
+| `RuleScriptFunctionKind` | **Since v1.8.0.** Distinguish `User`, `Imported`, `Host`, and `Builtin` function symbols. |
+| `RuleScriptDefinitionInfo` | **Since v1.7.0.** Read Go To Definition metadata for editor integrations. |
+| `RuleScriptReferenceInfo` | **Since v1.7.0.** Read Find References declaration and usage metadata. |
 | `RuleScriptParameterSymbol` | Describe or inspect a typed function parameter. |
 | `RuleScriptFunctionAttribute` | **Since v1.5.0.** Register decorated public instance methods and declare their script name/thread safety. v1.6.0 adds documentation metadata and attributed async support. |
 | `RuleScriptHostFunctionOptions` | **Since v1.6.0.** Register Host Functions with typed metadata, thread safety, and documentation through one options object. |
 | `RuleScriptFormatter` | **Since v1.6.0.** Format valid RuleScript source while preserving comments and editor directives. |
-| `RuleScriptLanguageService` / `RuleScriptRegion` | **Since v1.6.0.** Read editor regions and function documentation metadata. |
+| `RuleScriptLanguageService` / `RuleScriptRegion` | **Since v1.6.0.** Read editor regions and function documentation metadata. v1.7.0 adds Go To Definition and Find References; v1.8.0 adds reusable document analysis overloads. |
 | `RuleScriptBreakpoint` | Inspect a breakpoint location and optional condition. |
 | `RuleScriptDebugSnapshot` | Inspect globals, locals, and the call stack at a pause point. |
 | `RuleScriptRuntimeEvent` | Receive line, print, breakpoint, step, and error notifications. |
@@ -89,6 +94,7 @@ var result = context.Get<bool>("result");
 | `ClearFunctions()` | Remove all Host Functions. |
 | `RegisteredFunctionNames` | Snapshot of all registered Host Function names. |
 | `RegisteredHostFunctions` | Typed Host Function signatures registered on the engine. |
+| `RegisteredFunctionSymbols` | **Since v1.8.0.** Unified function symbols for registered Host Functions. |
 
 Typed overloads accept `IReadOnlyList<RuleScriptParameterSymbol>` and a `RuleScriptValueType` return type. Legacy untyped overloads remain supported. Since v1.5.0, sync and async overloads accepting `threadSafe` mark functions that may run inside parallel tasks. Since v1.6.0, options-based overloads accept `RuleScriptHostFunctionOptions` for parameters, return type, thread safety, and documentation.
 
@@ -123,6 +129,25 @@ Apply this attribute to public instance methods consumed by `RegisterFunctions(o
 | `RuleScriptLanguageService.GetRegions(source)` | Return named, nested `#region` / `#endregion` source ranges. |
 | `RuleScriptLanguageService.GetFunctionDocumentation(source, functionName)` | Return normalized `///` documentation for a user function. |
 | `Parser.Regions` | Exposes region metadata after parsing. |
+
+### Navigation and Reusable Document Analysis (v1.7.0-v1.8.0)
+
+| Member | Function |
+|---|---|
+| `RuleScriptLanguageService.GetDefinition(source, line, column)` | **Since v1.7.0.** Return definition metadata for the symbol at a one-based source position. |
+| `RuleScriptLanguageService.GetDefinition(engine, source, line, column)` | **Since v1.7.0.** Use engine metadata such as Host Function registrations and imports while resolving definitions. |
+| `RuleScriptLanguageService.FindReferences(...)` | **Since v1.7.0.** Return declaration and usage metadata for the symbol at a one-based source position. |
+| `RuleScriptLanguageService.AnalyzeDocument(source)` | **Since v1.8.0.** Parse and analyze a document once for reuse by editor features. |
+| `RuleScriptLanguageService.AnalyzeDocument(engine, source)` | **Since v1.8.0.** Analyze a document with a configured engine. |
+| `RuleScriptLanguageService.GetDefinition(document, line, column)` | **Since v1.8.0.** Reuse a prior `RuleScriptDocumentAnalysisResult`. |
+| `RuleScriptLanguageService.FindReferences(document, line, column)` | **Since v1.8.0.** Reuse a prior `RuleScriptDocumentAnalysisResult`. |
+
+```csharp
+var document = RuleScriptLanguageService.AnalyzeDocument(engine, source);
+
+var definition = RuleScriptLanguageService.GetDefinition(document, line: 4, column: 1);
+var references = RuleScriptLanguageService.FindReferences(document, line: 4, column: 1);
+```
 
 ### Analysis
 
@@ -221,6 +246,7 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 | `HostFunctionNames` / `HostFunctions` | Registered Host Functions and typed signatures. |
 | `BuiltinFunctionNames` | Built-ins available to the script. |
 | `BuiltinFunctions` | **Since v1.4.0.** Typed built-in signatures. |
+| `Functions` | **Since v1.8.0.** Unified function symbols for user, imported, host, and built-in functions. |
 | `FunctionNames` | Combined User, Host, and built-in names. |
 | `ImportAliases` | Aliases declared by imports. |
 | `Diagnostics` | **Since v1.2.0.** Semantic diagnostics produced by strict analysis. |
@@ -238,11 +264,26 @@ Returned by `Analyze` and available through `RuleScriptAnalysisAttempt.Symbols`.
 | Class | Important properties |
 |---|---|
 | `RuleScriptVariableSymbol` | `Name`, `Type`, `IsReadOnly`, `IsExported` |
-| `RuleScriptFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsReturnTypeNullable`, `IsExported`, `Documentation` |
+| `RuleScriptFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsReturnTypeNullable`, `IsExported`, `Documentation`, `Kind`, `Location`, `Range`, `HostMetadata`, `BuiltinMetadata`, `ImportMetadata` |
 | `RuleScriptHostFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `IsAsync`, `IsThreadSafe`, `IsVariadic`, `Documentation` |
 | `RuleScriptBuiltinFunctionSymbol` | `Name`, `Parameters`, `ReturnType`, `Documentation` |
 | `RuleScriptParameterSymbol` | `Name`, `Type` |
 | `RuleScriptValueType` | `Unknown`, `Any`, `Null`, `Number`, `String`, `Boolean`, `Array`, `Object` |
+
+`RuleScriptFunctionSymbol` is the preferred editor-facing function symbol model in v1.8.0. Use `Kind` to distinguish user-defined, imported, host, and built-in functions. `RuleScriptHostFunctionSymbol` and `RuleScriptBuiltinFunctionSymbol` remain available for compatibility.
+
+### `RuleScriptAnalysisCache`
+
+Use `RuleScriptAnalysisCache` when an editor keeps multiple open documents and wants to avoid reparsing unchanged source text.
+
+```csharp
+var cache = new RuleScriptAnalysisCache(engine);
+var document = cache.GetOrAnalyze("main.rules", source);
+
+var definition = RuleScriptLanguageService.GetDefinition(document, 4, 1);
+```
+
+`GetOrAnalyze` replaces the cached document when source text changes. `TryGetDocument`, `Remove`, and `Clear` manage cache lifetime.
 
 ## Diagnostics and Source Classes
 
