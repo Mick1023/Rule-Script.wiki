@@ -1,16 +1,16 @@
 # Language Guide
 
-This guide documents the complete language in the current stable release, v1.6.0.
+This guide documents RuleScript language behavior for the current stable v1.10.0 line.
 
-## Basic Syntax Rules
+## Basic Syntax
 
 - Identifiers and function names are case-sensitive.
 - Simple statements end with `;`.
 - Block headers end with `:`.
-- Whitespace is not significant outside strings.
+- `end` can close most blocks; dedicated endings such as `endif`, `endfunction`, `endtask`, and `endparallel` remain valid.
 - `//` starts a single-line comment.
 - `/* ... */` creates a multi-line comment.
-- `///` creates documentation metadata for the following function.
+- `///` creates documentation metadata for the next function.
 - `#region` and `#endregion` create editor folding regions.
 
 ```rulescript
@@ -19,179 +19,99 @@ var distance = 519;
 result = distance + 1;
 ```
 
-Since v1.6.0, comments and editor directives have no runtime effect:
-
-```rulescript
-#region Player
-/// Gets a player name.
-/// @param id Player ID
-/// @return Player name
-function GetPlayerName(id):
-    /* Host applications can read this documentation
-       through analysis metadata. */
-    return "Player";
-endfunction
-#endregion
-```
-
 ## Values
 
-### Numbers
+RuleScript supports:
 
-Number literals support whole and decimal values and are evaluated as numeric runtime values.
-
-```rulescript
-var count = 10;
-var ratio = 2.5;
-var negative = -3;
-```
-
-### Strings
+| Value | Example |
+|---|---|
+| number | `10`, `2.5`, `-3` |
+| string | `"RuleScript"`, `"Line 1\nLine 2"` |
+| boolean | `true`, `false` |
+| null | `null` |
+| array | `[1, "two", true]` |
+| object | `{ Status: "OK", Position: { X: 519 } }` |
 
 Strings use double quotes. Supported escapes are `\"`, `\\`, `\n`, `\r`, and `\t`.
 
-```rulescript
-var name = "RuleScript";
-var message = "Line 1\nLine 2";
-var quoted = "Say \"hello\"";
-```
+Arrays are mutable list values. Indexes are zero-based and must be whole-number values within bounds.
 
-### Booleans
-
-Boolean literals are `true` and `false`.
+Object properties can be read from dictionaries, read-only dictionaries, object literals, JSON values, and public C# object properties:
 
 ```rulescript
-var enabled = true;
-var stopped = false;
+var robot = { status: "OK", position: { x: 519 } };
+var status = robot.status;
+var x = robot.position.x;
 ```
 
-### Null
-
-RuleScript v1.3.0 provides the `null` literal:
-
-```rulescript
-var value = null;
-```
-
-Null values can also come from:
-
-- a declaration without an initializer: `var value;`
-- `return;` or a function that reaches its end
-- a Host Function
-- parsed JSON
-- `JsonGet` or other runtime data
-
-### Arrays
-
-Array literals are mutable `List<object?>` values and can contain mixed value types.
-
-```rulescript
-var values = [1, 2, 3];
-var mixed = [1, "two", true];
-var first = values[0];
-```
-
-Indexes are zero-based and must be whole-number values within bounds. Index access requires an `IList` value.
-
-### Objects and Properties
-
-Since v1.4.0, object literals use `{ property: value }`. Objects can also enter a script through JSON, the host context, or Host Functions.
-
-```rulescript
-var robot = { Status: "OK", Position: { X: 519 } };
-var status = robot.Status;
-var x = robot.Position.X;
-```
-
-Property access supports:
-
-- `Dictionary<string, object?>`
-- `IReadOnlyDictionary<string, object?>`
-- public C# object properties
-
-Accessing a missing property or accessing a property on null throws `RuntimeException`.
+`value?.property` returns null when the receiver is null. Missing properties and null member access without `?.` are runtime errors.
 
 ## Variables and Assignment
-
-Declare a variable with `var`:
 
 ```rulescript
 var distance = 519;
 var result;
-```
-
-Assign with `=`:
-
-```rulescript
-distance = distance + 1;
-result = "OK";
-```
-
-Since v1.4.0, `const` creates a readonly binding, and assignments may target array elements, object members, nested targets, mutable dictionaries, and writable host-object properties:
-
-```rulescript
 const threshold = 500;
+
+distance = distance + 1;
+result = distance > threshold;
+```
+
+`const` creates a read-only binding. Assignments can target variables, array elements, object members, nested targets, mutable dictionaries, and writable host-object properties:
+
+```rulescript
 var robot = { position: { x: 0 }, samples: [1, 2] };
 robot.position.x = 519;
 robot.samples[0] = 42;
 ```
 
-Array and object destructuring declare multiple variables from one value:
+Destructuring declares multiple variables:
 
 ```rulescript
 var [first, second] = [10, 20];
 var { name, enabled } = { name: "RuleScript", enabled: true };
 ```
 
-At top level, variables are stored in the shared `RuntimeContext`. Inside a User Function, unqualified assignments always write to that function's local scope.
+Top-level variables live in `RuntimeContext`. Inside a function, normal assignments write to local scope. Use `global.name` for explicit shared context access:
 
-## Operators and Precedence
+```rulescript
+var count = 0;
+
+function Increment() -> void:
+    global.count = global.count + 1;
+    return;
+endfunction
+```
+
+## Operators
 
 From highest to lowest precedence:
 
-| Precedence | Operators | Meaning |
-|---|---|---|
-| 1 | `()` | grouping |
-| 2 | `!`, unary `-` | boolean negation, numeric negation |
-| 3 | `*`, `/`, `%` | multiplication, division, remainder |
-| 4 | `+`, `-` | addition/concatenation, subtraction |
-| 5 | `>`, `>=`, `<`, `<=` | comparison |
-| 6 | `==`, `!=` | equality |
-| 7 | `and` | boolean AND |
-| 8 | `or` | boolean OR |
-| 9 | `??` | null coalescing (since v1.4.0) |
+| Precedence | Operators |
+|---:|---|
+| 1 | `()` |
+| 2 | `!`, unary `-` |
+| 3 | `*`, `/`, `%` |
+| 4 | `+`, `-` |
+| 5 | `>`, `>=`, `<`, `<=` |
+| 6 | `==`, `!=` |
+| 7 | `and` |
+| 8 | `or` |
+| 9 | `??` |
 
-```rulescript
-var total = 2 + 3 * 4;       // 14
-var grouped = (2 + 3) * 4;   // 20
-var alarm = enabled and distance > 500;
-```
+`+` performs numeric addition when both operands are numbers and string concatenation when either side is a string. `and`, `or`, and `!` require boolean operands. `left ?? right` evaluates the right side only when the left side is null.
 
-`and`, `or`, and `!` require boolean operands. `+` performs numeric addition when both operands are numbers and string concatenation when a string is involved.
-
-`value?.property` returns null when its receiver is null. `left ?? right` evaluates the right operand only when the left operand is null.
-
-## Conditional Statements
+## Control Flow
 
 ```rulescript
 if distance > 500 then:
     result = "NG";
+elseif distance == 500 then:
+    result = "EDGE";
 else:
     result = "OK";
 endif
 ```
-
-The condition must evaluate to a boolean. Since v1.4.0, any number of `elseif` branches may appear before the optional `else`. `end` can replace `endif`:
-
-```rulescript
-if enabled then:
-    result = "enabled";
-end
-```
-
-## Switch Statements
-
-In v1.3.0, `switch` selects the first eligible case and exits automatically without fallthrough.
 
 ```rulescript
 switch status:
@@ -199,8 +119,6 @@ switch status:
         result = "Continue";
     case "warning", "error" when retryCount <= 3:
         result = "Inspect";
-    case "warning" when retryCount > 3:
-        result = "Escalate";
     case null:
         result = "Missing";
     default:
@@ -208,15 +126,9 @@ switch status:
 endswitch
 ```
 
-- The switch expression is evaluated once.
-- Labels are compared in source order using `==` equality behavior.
-- Comma-separated labels and consecutive empty labels share a body.
-- A `when` guard runs only after its label matches and must return a boolean.
-- `default` is optional, unique, and last. Omitting it produces an analysis warning.
-- `end` can replace `endswitch`.
-- `break` is unnecessary and retains its loop-control meaning.
+`switch` selects the first matching case and does not fall through. `default` is optional but analysis reports a warning when omitted.
 
-## While Loops
+## Loops
 
 ```rulescript
 var i = 0;
@@ -226,27 +138,8 @@ while i < 5:
 endwhile
 ```
 
-The condition must be boolean. `end` can replace `endwhile`.
-
-`RuleScriptEngine.MaxLoopIterations` defaults to `100000` and protects both `while` and `foreach` from accidental infinite loops. A host may disable the limit with `LoopIterationLimitEnabled = false`, but should retain cancellation or `Stop()` support.
-
-## Foreach Loops
-
 ```rulescript
-var values = [1, 2, 3];
-var sum = 0;
-
-foreach item in values:
-    sum = sum + item;
-endforeach
-```
-
-`foreach` supports `List<object?>`, `object?[]`, `IEnumerable<object?>`, and strings. Strings iterate as one-character strings. `end` can replace `endforeach`.
-
-## Break and Continue
-
-```rulescript
-foreach item in values:
+foreach item in [1, 2, 3]:
     if item == 2 then:
         continue;
     endif
@@ -257,40 +150,62 @@ foreach item in values:
 endforeach
 ```
 
-- `break;` exits the nearest active `while` or `foreach`.
-- `continue;` skips to the next iteration of the nearest active loop.
-- Using either statement outside a loop throws `RuntimeException`.
+`foreach` supports lists, arrays, `IEnumerable<object?>`, and strings. `break` and `continue` apply to the nearest loop.
 
-## User-Defined Functions
+## Functions
 
-Functions must be declared at the top level.
+Functions are declared at top level. v1.10.0 supports both classic untyped functions and strongly typed signatures.
 
 ```rulescript
-function Add(left, right):
-    var total = left + right;
-    return total;
+function Add(left: number, right: number) -> number:
+    return left + right;
 endfunction
 
-result = Add(10, 20);
+function Log(message: string) -> void:
+    Print(message);
+    return;
+endfunction
 ```
+
+Supported type names are `any`, `null`, `number`, `string`, `bool`, `boolean`, `array`, `object`, and `void`.
 
 Rules:
 
-- Parameters and `var` declarations are local to the function.
+- Parameters and `var` declarations are local.
 - `return expression;` returns a value.
-- `return;` returns null.
-- Reaching `endfunction` without returning also returns null.
-- `return` outside a function throws at runtime.
+- `return;` returns null and is required for `void` functions that return explicitly.
+- A non-void typed function must return a compatible value on every path.
+- Overloads may share a name when parameter signatures differ.
+- Return type does not participate in overload resolution.
 - Recursion is intentionally blocked.
-- `end` can replace `endfunction`.
 
-Function lookup order is User Function, Host Function, then built-in function. A User Function can therefore override a Host Function or built-in name.
+## Imports and Modules
 
-## Parallel Execution (v1.5.0)
+```rulescript
+import "common";
+import "robot" as robot;
 
-> `parallel`, `task`, `endtask`, and `endparallel` were added in **v1.5.0** and are not available in earlier RuleScript versions.
+result = Shared();
+status = robot.GetStatus();
+```
 
-A parallel expression runs every declared task concurrently, waits for all of them, and returns results in declaration order. A task without `return` contributes `null`.
+Imports are top-level only. Extensionless paths use `RuleScriptEngine.ScriptFileExtension`, `.rules` by default. Imported files may contain imports and declarations, but not top-level executable statements.
+
+Use `export function` and `export const` to define a module's public surface:
+
+```rulescript
+export const DefaultLimit = 500;
+
+export function IsHigh(value: number) -> bool:
+    return value > DefaultLimit;
+endfunction
+```
+
+Once a module contains any explicit export, unmarked declarations are private.
+
+## Parallel Tasks
+
+A parallel expression returns task results in declaration order:
 
 ```rulescript
 var values = parallel:
@@ -316,84 +231,31 @@ parallel:
 endparallel
 ```
 
-Rules:
+Host Functions called from ordinary `task` blocks must be registered as thread-safe. Task-local variables and function call stacks are isolated; `RuntimeContext` is shared and synchronized.
 
-- A `parallel` block must contain at least one `task`; only task blocks are allowed directly inside it.
-- `end` may replace `endtask` and `endparallel`.
-- Task-local variables and User Function call stacks are isolated. The host `RuntimeContext` is shared and synchronized.
-- Concurrent reads and writes are safe, but compound read-modify-write operations are not atomic.
-- Host Functions are denied inside tasks unless registered with `threadSafe: true` or `[RuleScriptFunction(ThreadSafe = true)]`.
-- `Stop()`, cancellation tokens, execution timeout, loop limits, call-depth limits, and statement limits apply cooperatively.
-- A task failure cancels sibling tasks and reports the task's declaration index.
-- v1.5.0 does not add `async`, `await`, locks, channels, task handles, or fire-and-forget execution to the language.
+## Host Trigger Dispatch
 
-### Explicit Global Access
-
-Use `global.name` when a function must read or modify the shared `RuntimeContext`:
+Host Trigger is v1.10.0's long-running runtime syntax.
 
 ```rulescript
-var count = 0;
-
-function Increment():
-    global.count = global.count + 1;
+@HostTrigger("LotArrived")
+function OnLotArrived(lotId: string) -> void:
+    Print("lot arrived: " + lotId);
+    return;
 endfunction
 
-Increment();
-result = global.count;
+parallel:
+    trigger task:
+        dispatch;
+    endtask
+endparallel
 ```
 
-A global read requires the value to exist. A global assignment can create or replace the value.
+`@HostTrigger("Name")` marks a user function as callable by the host through `RuleScriptRuntime.TriggerAsync`. A `trigger task` is only valid directly inside `parallel`. `dispatch;` waits for one queued host trigger request, invokes the matching trigger function, and then the trigger task continues waiting.
 
-## Function Calls
-
-Functions can be used as expression statements or nested inside expressions:
-
-```rulescript
-Print("starting");
-var distance = ParseInt(Substring(raw, 6, 3));
-result = ToString(distance);
-```
-
-Argument counts and supported values are validated by the called function. See the [Built-in Function Reference](Built-in-Functions).
-
-## Imports and Modules
-
-### Global Import
-
-```rulescript
-import "common";
-
-result = Shared();
-```
-
-A global import merges exported functions into the current file's function table.
-
-### Alias Import
-
-```rulescript
-import "robot" as robot;
-
-result = robot.GetSensor();
-```
-
-Alias imports do not expose their functions globally. Import names and aliases are case-sensitive.
-
-### Import Rules
-
-- Imports are allowed only at top level.
-- Imported files may contain imports and function declarations, but no top-level executable statements.
-- Relative paths are resolved from the importing file.
-- Extensionless paths use `RuleScriptEngine.ScriptFileExtension` (`.rules` by default).
-- Nested imports are supported.
-- Circular imports throw `RuntimeException` with the import chain.
-- Later global imports replace earlier functions with the same name.
-- Functions in the current file replace globally imported functions with the same name.
-
-Since v1.4.0, `export function` and `export const` define a module's public surface. Once a module contains any explicit export, unmarked declarations are private. Modules with no explicit exports preserve the earlier implicit function behavior.
+See [Host Trigger](Host-Trigger) for runtime lifecycle details.
 
 ## JSON
-
-Use JSON built-ins to parse and serialize JSON text or to work with dynamic paths:
 
 ```rulescript
 var payload = JsonParse("{ \"robot\": { \"status\": \"OK\" }, \"items\": [1, 2, 3] }");
@@ -408,56 +270,6 @@ endif
 
 JSON objects become dictionaries, arrays become lists, and numbers become decimal values. `JsonSet` mutates existing dictionaries or lists in place.
 
-## Complete Example
-
-```rulescript
-import "alarm" as alarm;
-
-function Average(values):
-    var total = 0;
-    var count = 0;
-
-    foreach value in values:
-        total = total + value;
-        count = count + 1;
-    endforeach
-
-    if count == 0 then:
-        return 0;
-    endif
-
-    return total / count;
-endfunction
-
-var payload = JsonParse("{ \"readings\": [490, 519, 530] }");
-var average = Average(payload.readings);
-
-if average > 500 then:
-    alarm.Notify("Distance too high: " + ToString(average));
-    result = "NG";
-else:
-    result = "OK";
-endif
-```
-
-## Diagnostics and Common Errors
-
-Syntax and runtime failures include line and column information when available. Common failures include:
-
-- missing semicolons or block terminators
-- using non-boolean conditions
-- undefined local or global variables
-- invalid array indexes
-- missing properties
-- wrong function argument counts
-- imports with missing files, duplicate aliases, or executable top-level code
-- exceeding the loop iteration limit
-- duplicate or incompatible switch case labels and non-boolean guards
-
 ## Current Limitations
 
-- package management
-- generic collections
-- language-level `async` / `await`, locks, channels, and task handles
-
-Typed function parameters and cursor-aware typed symbols are available and documented under [Typed Functions and Analysis](Typed-Functions-and-Analysis). Conditional breakpoints are available through `RuleScriptEngine.AddBreakpoint` and documented under [Debugging and Analysis](Debugging-and-Analysis#breakpoints).
+RuleScript does not include package management, generics, lambdas, delegates, language-level `async` / `await`, locks, channels, task handles, or fire-and-forget execution.

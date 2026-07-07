@@ -2,37 +2,28 @@
 
 RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriented workflows, automation, validation, JSON processing, and host-controlled execution.
 
-## Current Stable Release
+This wiki documents the current stable API and language behavior for **v1.10.0**. The headline capability in this version is **Host Trigger** support: hosts can start a long-running RuleScript runtime, enqueue named trigger requests, and let script-defined handlers process those requests through a dispatcher task.
 
-The current stable release is **v1.8.0**. It is a maintenance-focused editor and analyzer infrastructure release that adds unified function symbols, shared source range mapping, reusable document analysis, and analysis caching. It includes the v1.7.0 navigation APIs and all v1.6.0 formatting and editor metadata features.
+## Start Here
 
-```bash
-dotnet add package RuleScript.Core --version 1.8.0
-```
+- [Getting Started](Getting-Started) - install, execute scripts, run files, register host functions, and start a Host Trigger runtime.
+- [Language Guide](Language-Guide) - complete syntax for values, control flow, imports, typed functions, parallel tasks, and Host Trigger dispatchers.
+- [Host Trigger](Host-Trigger) - v1.10.0 long-running runtime model, `@HostTrigger`, `trigger task`, `dispatch`, `StartAsync`, `TriggerAsync`, and `StopAsync`.
+- [Host Integration](Host-Integration) - host functions, async functions, typed metadata, imports, runtime events, and trigger-driven embedding.
+- [Built-in Function Reference](Built-in-Functions) - built-in functions available to scripts.
+- [Typed Functions and Analysis](Typed-Functions-and-Analysis) - typed user functions, overloads, host function metadata, and editor analysis.
+- [Debugging and Analysis](Debugging-and-Analysis) - breakpoints, debug sessions, formatter, diagnostics, document analysis, and Host Trigger runtime debugging.
+- [API Reference by Class](API-Reference-by-Class) - current public API organized by entry point.
 
-- [v1.8.0 overview and migration notes](v1.8.0-Overview)
-- [v1.8.0 API reference and examples](v1.8.0-API-Reference)
+## Current Model
 
-## Documentation
+RuleScript is intended to be embedded by a host application. A host can:
 
-- [Getting Started](Getting-Started)
-- [Language Guide](Language-Guide)
-- [Built-in Function Reference](Built-in-Functions)
-- [Host Integration](Host-Integration)
-- [Debugging and Analysis](Debugging-and-Analysis)
-- [Typed Functions and Analysis](Typed-Functions-and-Analysis)
-- [API Reference by Class](API-Reference-by-Class)
+- execute one script with `RuleScriptEngine.Execute` or `ExecuteAsync`
+- execute a project file with `ExecuteFile` or `ExecuteFileAsync`
+- analyze source without executing it through `Analyze` or `TryAnalyze`
+- register synchronous or asynchronous Host Functions
+- expose typed signatures and documentation to editor tooling
+- run long-lived Host Trigger scripts through `RuleScriptRuntime`
 
-These pages describe the complete current stable language and API. Versioned pages summarize the changes and migration considerations for a specific release.
-
-## Release History
-
-- [v1.8.0](v1.8.0-Overview) - current stable release.
-- [v1.7.0](v1.7.0-Overview) - previous stable release.
-- [v1.6.0](v1.6.0-Overview) - previous stable release.
-- [v1.5.0](v1.5.0-Overview) - previous stable release.
-- [v1.4.0](v1.4.0-Overview) - previous stable release.
-- [v1.3.0](v1.3.0-Overview) - previous stable release.
-- [v1.2.0](v1.2.0-Overview) - previous stable release.
-- [v1.1.0](v1.1.0-Overview) - previous stable release.
-- [v1.0.0](v1.0.0-Overview) - initial stable release.
+The wiki is maintained as current-version documentation, not release-history documentation.

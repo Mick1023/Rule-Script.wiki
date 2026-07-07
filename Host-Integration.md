@@ -1,6 +1,22 @@
 # Host Integration
 
-## Register a Host Function
+RuleScript is designed to be embedded. The host owns engine configuration, runtime variables, Host Functions, imports, diagnostics, runtime events, and Host Trigger lifecycle.
+
+## Runtime Context
+
+```csharp
+var context = new RuntimeContext();
+context.Set("Distance", 519);
+context.Set("Name", "Mick");
+
+engine.Execute("result = Name + \": \" + ToString(Distance);", context);
+
+Console.WriteLine(context.Get<string>("result"));
+```
+
+`RuntimeContext` stores shared host/script variables. Use `global.name` inside functions when a script must explicitly read or write the shared context.
+
+## Register Host Functions
 
 ```csharp
 var engine = new RuleScriptEngine();
@@ -13,7 +29,7 @@ engine.RegisterFunction("Alarm", args =>
 });
 ```
 
-Host Functions receive `IReadOnlyList<object?>` and return `object?`. Registering the same name replaces the previous delegate.
+Host Functions receive `IReadOnlyList<object?>` and return `object?`. Registering the same name replaces the previous registration.
 
 ## Async Host Functions
 
@@ -24,11 +40,9 @@ engine.RegisterFunctionAsync("ReadAsync", async (args, cancellationToken) =>
 });
 ```
 
-Async Host Functions require `ExecuteAsync` or `ExecuteFileAsync`.
+Async Host Functions require `ExecuteAsync`, `ExecuteFileAsync`, or a `RuleScriptRuntime` started with `StartAsync`.
 
 ## Typed Host Functions
-
-Use the typed overloads when the engine or editor must know parameter and return types before execution.
 
 ```csharp
 engine.RegisterFunction(
@@ -41,30 +55,28 @@ engine.RegisterFunction(
     args => Convert.ToDouble(args[0]) + Convert.ToDouble(args[1]));
 ```
 
-Typed Host Functions validate argument count and types before invocation and validate the returned value afterward. Equivalent typed overloads are available for `RegisterFunctionAsync`.
+Typed Host Functions validate argument count and types before invocation and validate the returned value afterward. Equivalent overloads exist for `RegisterFunctionAsync`.
 
-## Parallel-Safe Host Functions (v1.5.0)
+## Function Options and Documentation
 
-Host Functions called from a `parallel` task must be explicitly marked thread-safe. Pass `threadSafe: true` only when concurrent calls are safe:
+Use `RuleScriptHostFunctionOptions` when registration needs typed metadata, thread safety, and documentation:
 
 ```csharp
 engine.RegisterFunction(
-    "LoadSensor",
-    args => sensorService.Load(args[0]?.ToString()),
-    threadSafe: true);
-
-engine.RegisterFunctionAsync(
-    "LoadSensorAsync",
-    async (args, cancellationToken) =>
-        await sensorService.LoadAsync(args[0]?.ToString(), cancellationToken),
-    threadSafe: true);
+    "FindPlayer",
+    args => FindPlayer(args[0]),
+    new RuleScriptHostFunctionOptions
+    {
+        Parameters = [new("id", RuleScriptValueType.Number)],
+        ReturnType = RuleScriptValueType.String,
+        ThreadSafe = true,
+        Documentation = "Finds a player by ID."
+    });
 ```
 
-The typed sync and async registration overloads also accept `threadSafe`. `RegisteredHostFunctions` and analysis results expose the value through `RuleScriptHostFunctionSymbol.IsThreadSafe`; untyped registrations also report `IsVariadic`.
+Documentation appears in `RegisteredFunctionSymbols`, `Analyze`, completion metadata, hover metadata, and navigation metadata.
 
 ## Attribute-Based Registration
-
-`RegisterFunctions(object)` registers public instance methods decorated with `RuleScriptFunctionAttribute` and returns the number registered. `Name` optionally changes the script-visible name, `ThreadSafe` permits calls from parallel tasks, and since v1.6.0, `Documentation` exposes editor metadata.
 
 ```csharp
 public sealed class SensorFunctions
@@ -74,31 +86,66 @@ public sealed class SensorFunctions
         ThreadSafe = true,
         Documentation = "Loads a sensor reading by name.")]
     public decimal Load(string name) => 519m;
+
+    [RuleScriptFunction(Name = "ReadSensor", ThreadSafe = true)]
+    public Task<decimal> ReadAsync(string name, CancellationToken cancellationToken)
+        => sensor.ReadAsync(name, cancellationToken);
 }
 
 var count = engine.RegisterFunctions(new SensorFunctions());
 ```
 
-Attributed parameters and return values are converted into typed Host Function metadata. Since v1.6.0, attributed methods may return `Task` or `Task<T>` and are registered through the asynchronous Host Function path. A final `CancellationToken` parameter is supplied by the engine and is not exposed as a script argument.
+`RegisterFunctions(object)` registers public instance methods decorated with `RuleScriptFunctionAttribute`. A final `CancellationToken` parameter is injected by the engine and is not visible to the script.
 
-## Host Function Options and Documentation (v1.6.0)
+## Parallel-Safe Host Functions
 
-Use `RuleScriptHostFunctionOptions` when registration needs typed metadata, thread-safety, and documentation without adding more positional overload arguments:
+Host Functions called from ordinary `parallel task` blocks must be explicitly marked thread-safe:
 
 ```csharp
 engine.RegisterFunction(
-    "FindPlayer",
-    args => FindPlayer(args[0]),
-    new RuleScriptHostFunctionOptions
-    {
-        Parameters = [new RuleScriptParameterSymbol("id", RuleScriptValueType.Number)],
-        ReturnType = RuleScriptValueType.String,
-        ThreadSafe = true,
-        Documentation = "Finds a player by ID."
-    });
+    "LoadSensor",
+    args => sensorService.Load(args[0]?.ToString()),
+    threadSafe: true);
 ```
 
-The same options type is available for `RegisterFunctionAsync`. Registered documentation appears in `RuleScriptEngine.RegisteredHostFunctions` and `RuleScriptAnalysisResult.HostFunctions`.
+Only mark a function thread-safe when concurrent calls are safe. The rule applies to ordinary parallel tasks; Host Trigger handlers are dispatched by the runtime queue.
+
+## Host Trigger Runtime
+
+v1.10.0 adds long-running Host Trigger runtime support.
+
+```csharp
+var engine = new RuleScriptEngine
+{
+    ExecutionTimeoutEnabled = false
+};
+
+var runtime = engine.CreateRuntime(script);
+var running = runtime.StartAsync();
+
+await runtime.TriggerAsync("LotArrived", ["LOT-001"]);
+
+await runtime.StopAsync();
+await running;
+```
+
+Scripts expose handlers with `@HostTrigger("Name")` and include a `trigger task` dispatcher:
+
+```rulescript
+@HostTrigger("LotArrived")
+function OnLotArrived(lotId: string) -> void:
+    Print(lotId);
+    return;
+endfunction
+
+parallel:
+    trigger task:
+        dispatch;
+    endtask
+endparallel
+```
+
+Use `CreateRuntimeFromFile` when the script is part of a project. It follows the same file, extension, import, and working-directory behavior as `ExecuteFile`.
 
 ## Runtime Events
 
@@ -114,10 +161,19 @@ engine.RuntimeEventHandler = runtimeEvent =>
 };
 ```
 
-RuleScript reports current-line changes, `Print`, breakpoint hits, step pauses, and errors. `RuntimeEventHandlerAsync` is available for asynchronous hosts.
+Use `RuntimeEventHandlerAsync` for asynchronous hosts and Host Trigger runtimes. Runtime events include current-line changes, `Print`, breakpoint hits, step pauses, and errors.
 
 ## Imports and Custom Resolvers
 
-Implement `IImportResolver` to load scripts from virtual storage, databases, archives, or another host-defined source.
+Implement `IImportResolver` to load scripts from virtual storage:
 
-See [API Reference by Class](API-Reference-by-Class) for every Host Function and import-related member.
+```csharp
+public interface IImportResolver
+{
+    string GetFullPath(string path);
+    bool Exists(string path);
+    string ReadAllText(string path);
+}
+```
+
+`ExecuteFile`, `ExecuteFileAsync`, `CreateRuntimeFromFile`, imports, analysis, navigation, and debug sessions all use the configured resolver.
