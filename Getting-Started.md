@@ -3,7 +3,7 @@
 ## Install RuleScript
 
 ```bash
-dotnet add package RuleScript.Core --version 1.10.0
+dotnet add package RuleScript.Core --version 1.14.0
 ```
 
 Most host code starts with `RuleScript.Core.Runtime`:
@@ -91,7 +91,7 @@ Async Host Functions require `ExecuteAsync`, `ExecuteFileAsync`, or a long-runni
 
 ## Start a Host Trigger Runtime
 
-Host Trigger is the v1.10.0 long-running runtime model. Scripts mark callable entry points with `@HostTrigger`, then include a dispatcher task that waits for host requests.
+Host Trigger is the long-running runtime model. Scripts mark callable entry points with `@HostTrigger`, then include a dispatcher task that waits for host requests.
 
 ```csharp
 var engine = new RuleScriptEngine
@@ -125,6 +125,6 @@ await running;
 ## Next Steps
 
 - Read [Language Guide](Language-Guide) for complete syntax.
-- Read [Host Trigger](Host-Trigger) for the v1.10.0 runtime model.
+- Read [Host Trigger](Host-Trigger) for the long-running runtime model.
 - Read [Host Integration](Host-Integration) for embedding patterns.
 - Read [API Reference by Class](API-Reference-by-Class) for public APIs.

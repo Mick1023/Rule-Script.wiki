@@ -11,4 +11,6 @@
 - [Built-in Functions](Built-in-Functions)
 - [Typed Functions and Analysis](Typed-Functions-and-Analysis)
 - [Debugging and Analysis](Debugging-and-Analysis)
+- [Editor Integration](Editor-Integration)
+- [Language Server](Language-Server)
 - [API Reference by Class](API-Reference-by-Class)

@@ -1,6 +1,6 @@
 # Host Trigger
 
-Host Trigger is the main v1.10.0 runtime feature. It lets a host application keep a RuleScript runtime alive, enqueue named events, and let script-defined handlers process those events in order.
+Host Trigger is RuleScript's long-running runtime model. It lets a host application keep a RuleScript runtime alive, enqueue named events, and let script-defined handlers process those events in order.
 
 Use Host Trigger when a script should react to external activity such as messages, UI events, device scans, workflow state changes, or automation callbacks. Use `Execute` or `ExecuteAsync` when a script should run once and finish.
 

@@ -1,6 +1,6 @@
 # API Reference by Class
 
-This reference covers the current stable public API for RuleScript v1.10.0. It is organized by class so host applications can choose the correct entry point without reading release history.
+This reference covers the current stable public API for RuleScript v1.14.0. It is organized by class so host applications can choose the correct entry point without reading release history.
 
 ## Which Class Should I Use?
 
@@ -14,7 +14,7 @@ This reference covers the current stable public API for RuleScript v1.10.0. It i
 | `RuleScriptAnalysisAttempt` | Read partial symbols and diagnostics from incomplete code. |
 | `RuleScriptFunctionSymbol` | Read unified user, imported, host, built-in, and Host Trigger function metadata. |
 | `RuleScriptAnalysisCache` | Reuse per-document parse and analysis results in editor integrations. |
-| `RuleScriptLanguageService` | Read regions, documentation, definitions, references, and reusable document analysis. |
+| `RuleScriptLanguageService` | Analyze editor documents and provide navigation, hover, completion, signature help, rename, outline, and folding. |
 | `RuleScriptFormatter` | Format valid RuleScript source. |
 | `IImportResolver` | Load scripts from custom storage. |
 
@@ -76,6 +76,7 @@ Namespace: `RuleScript.Core.Runtime`
 | `Analyze(string, line, column)` | Strict analysis plus cursor-visible variables. |
 | `TryAnalyze(string)` | Best-effort analysis with partial symbols and diagnostics. |
 | `TryAnalyze(string, line, column)` | Best-effort cursor-aware analysis. |
+| `Analyze(string, sourceFile, ...)` / `TryAnalyze(string, sourceFile, ...)` | Same as above, resolving relative imports from the source file directory instead of `WorkingDirectory`. |
 | `SetKnownVariable(name, type)` | Add or replace a host-provided analysis variable. |
 | `RemoveKnownVariable(name)` | Remove one known variable. |
 | `ClearKnownVariables()` | Remove all known variables. |
@@ -224,17 +225,95 @@ public sealed record RuleScriptHostTriggerMetadata(string Name);
 | `RuleScriptVariableSymbol` | Variable `Name`, `Type`, `IsReadOnly`, and `IsExported`. |
 | `RuleScriptValueType` | `Unknown`, `Any`, `Null`, `Number`, `String`, `Boolean`, `Array`, `Object`. |
 
-## Editor APIs
+## `RuleScriptLanguageService`
+
+Namespace: `RuleScript.Core`. All positions are 1-based; ranges are half-open. See [Editor Integration](Editor-Integration) for usage.
+
+### Document Analysis
 
 | Member | Function |
 |---|---|
+| `AnalyzeDocument(source)` / `AnalyzeDocument(engine, source)` | Strictly parse and analyze once for reuse; throws `SyntaxException` for syntax errors. |
+| `TryAnalyzeDocument(source)` / `TryAnalyzeDocument(engine, source)` | Tolerant analysis; syntax errors become diagnostics. |
+| `TryAnalyzeDocument(engine, source, sourceFile)` | Tolerant analysis that resolves relative imports from the source file directory. |
+
+### Queries on a `RuleScriptDocumentAnalysisResult`
+
+| Member | Returns |
+|---|---|
+| `GetDefinition(document, line, column)` | `RuleScriptDefinitionInfo?` |
+| `FindReferences(document, line, column)` | `IReadOnlyList<RuleScriptReferenceInfo>` |
+| `GetHover(document, line, column)` | `RuleScriptHoverInfo?` |
+| `GetCompletions(document, line, column)` | `RuleScriptCompletionList` |
+| `GetSignatureHelp(document, line, column)` | `RuleScriptSignatureHelp?` |
+| `PrepareRename(document, line, column)` | `RuleScriptPrepareRenameResult` |
+| `Rename(document, line, column, newName)` | `RuleScriptRenameResult` |
+| `GetDocumentSymbols(document)` | `IReadOnlyList<RuleScriptDocumentSymbol>` |
+| `GetFoldingRanges(document)` | `IReadOnlyList<RuleScriptFoldingRange>` |
+
+`GetDefinition` and `FindReferences` also have `(source, ...)` and `(engine, source, ...)` overloads that analyze strictly on each call.
+
+### Source Helpers
+
+| Member | Function |
+|---|---|
+| `GetRegions(source)` | Return `#region` ranges. |
+| `GetFunctionDocumentation(source, name)` | Return attached `///` documentation. |
 | `RuleScriptFormatter.Format(source)` | Format valid source. |
-| `RuleScriptLanguageService.GetRegions(source)` | Return `#region` ranges. |
-| `RuleScriptLanguageService.GetFunctionDocumentation(source, name)` | Return attached `///` documentation. |
-| `RuleScriptLanguageService.GetDefinition(...)` | Return definition metadata at a one-based source position. |
-| `RuleScriptLanguageService.FindReferences(...)` | Return references at a one-based source position. |
-| `RuleScriptLanguageService.AnalyzeDocument(...)` | Parse and analyze once for reuse. |
-| `RuleScriptAnalysisCache.GetOrAnalyze(path, source)` | Cache per-document analysis. |
+
+## Editor Result Classes
+
+### `RuleScriptDocumentAnalysisResult`
+
+| Property | Content |
+|---|---|
+| `Source` / `Tokens` / `Statements` | Analyzed text, tokens, and parsed statements. |
+| `Regions` | `#region` ranges. |
+| `Analysis` | `RuleScriptAnalysisResult` symbols. |
+| `Diagnostics` | Every syntax and semantic diagnostic for the document. |
+| `Success` | True when the document has no error diagnostics. |
+
+### `RuleScriptAnalysisCache`
+
+| Member | Function |
+|---|---|
+| `GetOrAnalyze(documentId, source)` | Cached strict analysis; throws for invalid source. |
+| `GetOrTryAnalyze(documentId, source)` | Cached tolerant analysis for editor change notifications. |
+
+### Navigation and Hover
+
+| Class | Content |
+|---|---|
+| `RuleScriptDefinitionInfo` | `Name`, `Kind`, `Range`, `SelectionRange`, `File`, `Line`, `Column`, `EndLine`, `EndColumn`, `Documentation`, `IsExternal`, `Parameters`, `ReturnType`. |
+| `RuleScriptReferenceInfo` | `Name`, `Kind`, `Range`, `File`, `Line`, `Column`, `EndLine`, `EndColumn`, `IsDeclaration`, `IsExternal`. |
+| `RuleScriptHoverInfo` | `Name`, `Kind`, `Signature`, `Documentation`, `Range`, `IsExternal` (built-in and Host Functions). |
+
+### Completion and Signature Help
+
+| Class | Content |
+|---|---|
+| `RuleScriptCompletionList` | `Items` and `ReplaceRange` (the partially typed word a candidate replaces). |
+| `RuleScriptCompletionItem` | `Label`, `Kind`, `Detail`, `Documentation`, `InsertText`, `IsSnippet`. |
+| `RuleScriptCompletionItemKind` | `Keyword`, `Snippet`, `Variable`, `Constant`, `Parameter`, `Function`, `HostFunction`, `BuiltinFunction`, `Module`, `Attribute`. |
+| `RuleScriptSignatureHelp` | `Signatures`, `ActiveSignature`, `ActiveParameter` (zero-based). |
+| `RuleScriptSignatureInfo` | `Label`, `Documentation`, `Parameters`. |
+| `RuleScriptParameterInfo` | `Label`, `Start`, `End` (zero-based offsets in the signature label; `End` is exclusive). |
+
+### Rename
+
+| Class | Content |
+|---|---|
+| `RuleScriptPrepareRenameResult` | `CanRename`, `RejectReason`, `Name`, `Range`. |
+| `RuleScriptRenameResult` | `Success`, `ErrorMessage`, `Edits`, `NewName`. A null `File` on an edit range means the analyzed document. |
+
+### Outline and Folding
+
+| Class | Content |
+|---|---|
+| `RuleScriptDocumentSymbol` | `Name`, `Kind`, `Detail`, `Range`, `SelectionRange`, `Children`. |
+| `RuleScriptDocumentSymbolKind` | `Function`, `Variable`, `Constant`, `Import`. |
+| `RuleScriptFoldingRange` | `StartLine`, `EndLine` (1-based, inclusive; for blocks, the closing keyword line), `Kind`. |
+| `RuleScriptFoldingRangeKind` | `Region`, `Block`, `Comment`. |
 
 ## Diagnostics and Source Classes
 
@@ -292,9 +371,15 @@ Most hosts should use `RuleScriptEngine`. Lower-level tooling can use:
 - `Interpreter`
 - `BuiltinFunctions`
 - `RuntimeValue`
-- AST records such as `Statement`, `Expression`, `FunctionDeclarationStatement`, `ParallelStatementSyntax`, `ParallelExpressionSyntax`, and `TaskBlockSyntax`
+- AST records such as `Statement`, `Expression`, `FunctionDeclarationStatement`, `ForeachStatement`, `ParallelStatementSyntax`, `ParallelExpressionSyntax`, and `TaskBlockSyntax`
 
 `TaskBlockSyntax` can represent ordinary tasks and trigger tasks.
+
+`Statement.Range` and `Expression.Range` expose the full `RuleScriptSourceRange` of each parsed node. Expression records include their range, so record equality and `ToString()` include position information, matching `Statement`.
+
+`ForeachStatement.VariableLine` and `VariableColumn` locate the loop variable name. `Line` and `Column` point at the `foreach` keyword.
+
+`Token.Line` and `Token.Column` are the start position. `Token.EndLine` and `Token.EndColumn` are the real end position, including for multi-line comments.
 
 ## Related Documentation
 
@@ -305,3 +390,5 @@ Most hosts should use `RuleScriptEngine`. Lower-level tooling can use:
 - [Built-in Function Reference](Built-in-Functions)
 - [Typed Functions and Analysis](Typed-Functions-and-Analysis)
 - [Debugging and Analysis](Debugging-and-Analysis)
+- [Editor Integration](Editor-Integration)
+- [Language Server](Language-Server)

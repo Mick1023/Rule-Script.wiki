@@ -112,7 +112,7 @@ Only mark a function thread-safe when concurrent calls are safe. The rule applie
 
 ## Host Trigger Runtime
 
-v1.10.0 adds long-running Host Trigger runtime support.
+Host Trigger runtimes keep a script running and process host requests in order.
 
 ```csharp
 var engine = new RuleScriptEngine

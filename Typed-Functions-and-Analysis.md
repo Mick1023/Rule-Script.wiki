@@ -1,6 +1,6 @@
 # Typed Functions and Analysis
 
-RuleScript v1.10.0 includes the v1.9 typed function and overload model. User, host, and built-in functions participate in one signature-based resolution model.
+RuleScript uses a typed function and overload model. User, host, and built-in functions participate in one signature-based resolution model.
 
 ## Typed User Functions
 
@@ -25,7 +25,15 @@ Supported type names are:
 - `object`
 - `void`
 
-Untyped parameters accept any value. Old-style functions remain valid, but new code should declare return types when the return contract matters.
+Untyped parameters accept any value. Old-style functions remain valid, but new code should declare parameter and return types when the contract matters.
+
+Analysis reports a warning for every function parameter without a type annotation, whether or not the function declares a return type:
+
+```text
+Function 'Test' parameter 'a' has no declared type. Consider adding a parameter type annotation.
+```
+
+The warning lists only the untyped parameters, and an explicit `any` satisfies it. Untyped scripts still run.
 
 ## Void Functions
 
@@ -117,7 +125,7 @@ var symbols = engine.Analyze(script, line, column);
 var suggestions = symbols.VisibleVariables;
 ```
 
-Inside a function, visible variables include globals, that function's parameters, and its locals without exposing locals from other functions. `TryAnalyze(script, line, column)` provides best-effort completion for incomplete editor input.
+Inside a function, visible variables include globals, that function's parameters, and its locals without exposing locals from other functions. `TryAnalyze(script, line, column)` provides best-effort completion for incomplete editor input. For full editor completion, see [Editor Integration](Editor-Integration).
 
 ## Host Trigger Metadata
 

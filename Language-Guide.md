@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents RuleScript language behavior for the current stable v1.10.0 line.
+This guide documents RuleScript language behavior for the current stable v1.14.0 line.
 
 ## Basic Syntax
 
@@ -154,7 +154,7 @@ endforeach
 
 ## Functions
 
-Functions are declared at top level. v1.10.0 supports both classic untyped functions and strongly typed signatures.
+Functions are declared at top level. RuleScript supports both classic untyped functions and strongly typed signatures.
 
 ```rulescript
 function Add(left: number, right: number) -> number:
@@ -235,7 +235,7 @@ Host Functions called from ordinary `task` blocks must be registered as thread-s
 
 ## Host Trigger Dispatch
 
-Host Trigger is v1.10.0's long-running runtime syntax.
+Host Trigger is RuleScript's long-running runtime syntax.
 
 ```rulescript
 @HostTrigger("LotArrived")

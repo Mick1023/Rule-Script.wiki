@@ -1,6 +1,8 @@
 # Debugging and Analysis
 
-RuleScript exposes strict analysis, best-effort editor analysis, formatting, navigation, runtime events, breakpoints, and debug sessions. In v1.10.0 the same debug model can also create Host Trigger runtimes.
+RuleScript exposes strict analysis, best-effort editor analysis, formatting, navigation, runtime events, breakpoints, and debug sessions. The same debug model can also create Host Trigger runtimes.
+
+Hover, completion, signature help, rename, outline, and folding are covered in [Editor Integration](Editor-Integration).
 
 ## Strict Static Analysis
 
@@ -42,6 +44,24 @@ IReadOnlyList<RuleScriptVariableSymbol> completionVariables =
 ```
 
 `Success` is false when at least one diagnostic has `Error` severity. Warnings are allowed.
+
+Lexical errors are recoverable in best-effort analysis. Unsupported characters are skipped, unsupported string escapes keep the escaped character, unterminated strings keep their partial text, and unterminated multi-line comments end at the end of the document. Each problem is reported as a diagnostic, ordered by source position. Execution and strict `Analyze` still stop at the first lexical error.
+
+## Analyzing a File from Text
+
+When an editor analyzes the text of a file inside a project subdirectory, pass the file path so relative imports resolve from that file's directory instead of `WorkingDirectory`:
+
+```csharp
+var engine = new RuleScriptEngine
+{
+    WorkingDirectory = @"C:\rules"
+};
+
+// import "port" as port; resolves to C:\rules\eqp\port.rules
+var attempt = engine.TryAnalyze(craneScript, @"eqp\crane.rules");
+```
+
+`Analyze` and `TryAnalyze` both accept a source file, with or without a cursor position. Overloads without a source file resolve imports from `WorkingDirectory`.
 
 ## Host-Provided Analysis Variables
 
@@ -105,27 +125,34 @@ var definition = RuleScriptLanguageService.GetDefinition(engine, source, line: 4
 var references = RuleScriptLanguageService.FindReferences(engine, source, line: 4, column: 1);
 ```
 
-`GetDefinition` returns `RuleScriptDefinitionInfo?`. `FindReferences` returns `IReadOnlyList<RuleScriptReferenceInfo>`. Both can resolve local variables, parameters, functions, imported functions, registered host functions, and built-ins.
+`GetDefinition` returns `RuleScriptDefinitionInfo?`. `FindReferences` returns `IReadOnlyList<RuleScriptReferenceInfo>`. Both can resolve local variables, parameters, `foreach` loop variables, symbols inside `parallel` tasks, functions, imported functions, registered host functions, and built-ins.
 
 ## Reusable Document Analysis
 
 Editor integrations can parse and analyze once, then reuse the result:
 
 ```csharp
+// Strict: throws SyntaxException for invalid source.
 var document = RuleScriptLanguageService.AnalyzeDocument(engine, source);
 
-var definition = RuleScriptLanguageService.GetDefinition(document, line: 4, column: 1);
-var references = RuleScriptLanguageService.FindReferences(document, line: 4, column: 1);
+// Tolerant: reports syntax errors in document.Diagnostics instead of throwing.
+var editing = RuleScriptLanguageService.TryAnalyzeDocument(engine, source, @"eqp\crane.rules");
+
+var definition = RuleScriptLanguageService.GetDefinition(editing, line: 4, column: 1);
+var references = RuleScriptLanguageService.FindReferences(editing, line: 4, column: 1);
 ```
+
+Use `TryAnalyzeDocument` for text that is being edited. Navigation keeps working on the valid parts of the document, and imported files with syntax errors do not make navigation throw. See [Editor Integration](Editor-Integration) for the full set of editor APIs.
 
 Use `RuleScriptAnalysisCache` when an editor keeps multiple open documents:
 
 ```csharp
 var cache = new RuleScriptAnalysisCache(engine);
-var document = cache.GetOrAnalyze("main.rules", source);
+var document = cache.GetOrTryAnalyze("main.rules", source); // tolerant
+var strict = cache.GetOrAnalyze("lib.rules", libSource);    // throws on syntax errors
 ```
 
-The cache replaces a document when its source text changes.
+The cache replaces a document when its source text changes. `GetOrAnalyze` never returns a tolerant result, so it still throws for invalid source.
 
 ## Breakpoints
 
