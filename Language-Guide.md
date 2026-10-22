@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents RuleScript language behavior for the current stable v1.14.0 line.
+This guide documents RuleScript language behavior for the current stable v1.15.0 line.
 
 ## Basic Syntax
 
@@ -34,6 +34,17 @@ RuleScript supports:
 
 Strings use double quotes. Supported escapes are `\"`, `\\`, `\n`, `\r`, and `\t`.
 
+Template strings use backticks and interpolate expressions with `${...}`:
+
+```rulescript
+var message = `Lot ${lot.id} arrived (${lot.qty * 2} units)`;
+```
+
+- Values are converted to text the same way as string `+`: `null` becomes empty text, numbers use invariant formatting, and booleans are `true` or `false`.
+- `` \` `` writes a backtick and `\$` writes a dollar sign. The double-quoted escapes also work. A `$` not followed by `{` is literal text.
+- Substitutions can contain any expression, including nested template strings.
+- Like double-quoted strings, template strings must end on the line where they start.
+
 Arrays are mutable list values. Indexes are zero-based and must be whole-number values within bounds.
 
 Object properties can be read from dictionaries, read-only dictionaries, object literals, JSON values, and public C# object properties:
@@ -64,6 +75,18 @@ var robot = { position: { x: 0 }, samples: [1, 2] };
 robot.position.x = 519;
 robot.samples[0] = 42;
 ```
+
+Compound assignment with `+=`, `-=`, `*=`, `/=`, and `%=` updates the same kinds of targets:
+
+```rulescript
+total += amount;
+robot.position.x -= 10;
+robot.samples[i] *= 2;
+global.processed += 1;
+text += "!";
+```
+
+`x += y` behaves like `x = x + y`, including string concatenation for `+=`. Subexpressions of the target, such as the index in `items[NextIndex()] += 1`, are evaluated once. The variable must already exist, and constants cannot be updated.
 
 Destructuring declares multiple variables:
 
@@ -98,8 +121,18 @@ From highest to lowest precedence:
 | 7 | `and` |
 | 8 | `or` |
 | 9 | `??` |
+| 10 | `? :` |
 
 `+` performs numeric addition when both operands are numbers and string concatenation when either side is a string. `and`, `or`, and `!` require boolean operands. `left ?? right` evaluates the right side only when the left side is null.
+
+`condition ? whenTrue : whenFalse` selects a value without an `if` block:
+
+```rulescript
+var label = count == 1 ? "item" : "items";
+var size = weight > 100 ? "large" : weight > 10 ? "medium" : "small";
+```
+
+The condition must be a bool, like an `if` condition. Only the selected branch is evaluated. The operator is right-associative, so `a ? b : c ? d : e` means `a ? b : (c ? d : e)`. Analysis infers the result type from both branches; `flag ? "a" : null` is a nullable string.
 
 ## Control Flow
 
@@ -151,6 +184,18 @@ endforeach
 ```
 
 `foreach` supports lists, arrays, `IEnumerable<object?>`, and strings. `break` and `continue` apply to the nearest loop.
+
+For counting loops, use `foreach` with the [`Range`](Built-in-Functions#ranges) built-in. The end value is excluded:
+
+```rulescript
+foreach i in Range(1, 11):        // 1 through 10
+    total += i;
+endforeach
+
+foreach i in Range(10, -1, -2):   // 10, 8, 6, 4, 2, 0
+    Print(i);
+endforeach
+```
 
 ## Functions
 

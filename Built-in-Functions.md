@@ -59,6 +59,26 @@ ArraySort(values);
 var hasTwo = ArrayContains(values, 2);
 ```
 
+## Ranges
+
+| Function | Return | Description |
+|---|---|---|
+| `Range(start, end)` | `array` | Returns the integers from `start` up to, but not including, `end`. |
+| `Range(start, end, step)` | `array` | Same, counting by `step`; a negative `step` counts down. |
+
+Arguments must be integers, and `step` cannot be 0. A range returns at most 1,000,000 items; larger ranges throw. Loops over a range still follow `MaxLoopIterations`.
+
+```rulescript
+foreach i in Range(0, 5):         // 0, 1, 2, 3, 4
+    total += i;
+endforeach
+
+var evens = Range(0, 10, 2);      // [0, 2, 4, 6, 8]
+var countdown = Range(3, 0, -1);  // [3, 2, 1]
+```
+
+`Range` is typed, so an untyped user or host function named `Range` with two parameters is outranked by the built-in. Rename such functions or give their parameters types.
+
 ## Objects
 
 | Function | Return | Description |
