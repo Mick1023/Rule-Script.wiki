@@ -2,7 +2,7 @@
 
 RuleScript is a lightweight, embeddable .NET 8 scripting engine for rule-oriented workflows, automation, validation, JSON processing, and host-controlled execution.
 
-This wiki documents the current stable API and language behavior for **RuleScript.Core v1.15.0** and **RuleScript Language Server v0.3.0**.
+This wiki documents the current stable API and language behavior for **RuleScript.Core v1.16.0** and **RuleScript Language Server v0.4.0**.
 
 Two capabilities define the current line:
 

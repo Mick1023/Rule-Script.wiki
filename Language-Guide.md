@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents RuleScript language behavior for the current stable v1.15.0 line.
+This guide documents RuleScript language behavior for the current stable v1.16.0 line.
 
 ## Basic Syntax
 

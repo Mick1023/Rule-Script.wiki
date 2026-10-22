@@ -1,6 +1,6 @@
 # Language Server
 
-`RuleScript.LanguageServer` is a dotnet tool, `rulescript-lsp`, that serves RuleScript `.rules` files over the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) on stdio. It is built on the [Editor Integration](Editor-Integration) APIs of `RuleScript.Core` and is versioned separately. The current version is **v0.3.0**, built on RuleScript.Core v1.15.0.
+`RuleScript.LanguageServer` is a dotnet tool, `rulescript-lsp`, that serves RuleScript `.rules` files over the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) on stdio. It is built on the [Editor Integration](Editor-Integration) APIs of `RuleScript.Core` and is versioned separately. The current version is **v0.4.0**, built on RuleScript.Core v1.16.0.
 
 Use the language server for external editors such as VS Code, Neovim, Helix, or Zed. An app that embeds its own editor in the same .NET process can call `RuleScriptLanguageService` directly instead.
 

@@ -1,6 +1,6 @@
 # API Reference by Class
 
-This reference covers the current stable public API for RuleScript v1.15.0. It is organized by class so host applications can choose the correct entry point without reading release history.
+This reference covers the current stable public API for RuleScript v1.16.0. It is organized by class so host applications can choose the correct entry point without reading release history.
 
 ## Which Class Should I Use?
 
