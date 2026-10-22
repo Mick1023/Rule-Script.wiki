@@ -155,6 +155,8 @@ var updated = ObjectMerge(robot, { status: "NG", line: 3 });   // { status: "NG"
 
 `Sum` and `Average` throw when an element is not a number.
 
+Number-returning math functions return `decimal`. `Pow` and `Sqrt` compute with `double` internally, so their results have about 15 significant digits, and results outside the number range throw. `Round` rounds halves to the nearest even number, so `Round(2.5)` is `2`.
+
 ## Dates
 
 Dates are ISO 8601 strings. They print, serialize to JSON, and pass to and from the host without a separate value type.

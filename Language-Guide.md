@@ -1,6 +1,6 @@
 # Language Guide
 
-This guide documents RuleScript language behavior for the current stable v1.16.0 line.
+This guide documents RuleScript language behavior for the current stable v2.0.0 line.
 
 ## Basic Syntax
 
@@ -31,6 +31,8 @@ RuleScript supports:
 | null | `null` |
 | array | `[1, "two", true]` |
 | object | `{ Status: "OK", Position: { X: 519 } }` |
+
+Numbers are `decimal` values with 28 to 29 significant digits in the range of about ±7.9 × 10²⁸. Base-10 fractions are exact, so `0.1 + 0.2 == 0.3` is `true`. Literals outside the range are syntax errors. Converting a number to text removes trailing zeros: `1.50` becomes `1.5`, and `2.0` becomes `2`; use `FormatNumber(value, "0.00")` for a fixed number of decimals.
 
 Strings use double quotes. Supported escapes are `\"`, `\\`, `\n`, `\r`, and `\t`.
 
@@ -123,7 +125,7 @@ From highest to lowest precedence:
 | 9 | `??` |
 | 10 | `? :` |
 
-`+` performs numeric addition when both operands are numbers and string concatenation when either side is a string. `and`, `or`, and `!` require boolean operands. `left ?? right` evaluates the right side only when the left side is null.
+`+` performs numeric addition when both operands are numbers and string concatenation when either side is a string. Division keeps 28 significant digits, so `1 / 3` is `0.3333333333333333333333333333`. Division or `%` by zero, and results outside the number range, stop the script with an error. `and`, `or`, and `!` require boolean operands. `left ?? right` evaluates the right side only when the left side is null.
 
 `condition ? whenTrue : whenFalse` selects a value without an `if` block:
 
@@ -313,7 +315,7 @@ if JsonExists(payload, "robot.status") then:
 endif
 ```
 
-JSON objects become dictionaries, arrays become lists, and numbers become decimal values. `JsonSet` mutates existing dictionaries or lists in place.
+JSON objects become dictionaries, arrays become lists, and numbers become decimal values with their full precision. JSON numbers outside the number range make `JsonParse` throw. `JsonSet` mutates existing dictionaries or lists in place.
 
 ## Current Limitations
 

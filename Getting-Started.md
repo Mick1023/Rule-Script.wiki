@@ -3,7 +3,7 @@
 ## Install RuleScript
 
 ```bash
-dotnet add package RuleScript.Core --version 1.16.0
+dotnet add package RuleScript.Core --version 2.0.0
 ```
 
 Most host code starts with `RuleScript.Core.Runtime`:

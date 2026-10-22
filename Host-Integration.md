@@ -16,6 +16,32 @@ Console.WriteLine(context.Get<string>("result"));
 
 `RuntimeContext` stores shared host/script variables. Use `global.name` inside functions when a script must explicitly read or write the shared context.
 
+## Numbers
+
+Scripts compute with `decimal`. Numbers the host passes in, of any CLR numeric type, keep their type until a script computes with them and are then converted. A `double` that is NaN, infinite, or outside the `decimal` range stops the script with an error.
+
+`Get<T>()` and `GetOrDefault<T>()` convert between numeric types:
+
+```csharp
+var count = context.Get<int>("count");      // decimal 3 → 3
+var ratio = context.Get<double>("ratio");   // decimal 0.25 → 0.25
+var total = context.Get<decimal>("total");
+```
+
+Reading a number with a fractional part as an integer type throws `InvalidCastException`, and `GetOrDefault<T>()` returns the default. A number too large for the target type throws `OverflowException`.
+
+Raw values, from `context.Get(name)` or the `args` of a Host Function registered with `RegisterFunction`, are `decimal` when a script computed them. Convert them instead of casting:
+
+```csharp
+// Throws InvalidCastException when args[0] is a decimal.
+engine.RegisterFunction("SetSpeed", args => robot.SetSpeed((double)args[0]!));
+
+// Works for any numeric argument.
+engine.RegisterFunction("SetSpeed", args => robot.SetSpeed(Convert.ToDouble(args[0], CultureInfo.InvariantCulture)));
+```
+
+Methods registered with [attribute-based registration](#attribute-based-registration) convert arguments to their parameter types automatically. RuleScript 1.x used `double`; see the [2.0 migration guide](https://github.com/Mick1023/Rule-Script/blob/main/docs/migration-2.0.md) when upgrading.
+
 ## Register Host Functions
 
 ```csharp
